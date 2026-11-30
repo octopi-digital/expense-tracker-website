@@ -20,7 +20,7 @@ const gaps = [
   {
     n: '01',
     t: 'Your Zakat is not an afterthought',
-    d: 'Most finance apps cannot tell you what you owe. Deenomics tracks your Nisab against live gold and silver rates, runs the Hawl on its own, and shows the 2.5% worked out line by line — so you can check it rather than trust it.',
+    d: 'Most finance apps cannot tell you what you owe. Deenomics tracks your Nisab against 85g of gold at today’s rate, runs the Hawl on its own, and shows the 2.5% worked out line by line — so you can check it rather than trust it.',
     tags: ['Live Nisab', 'Hawl tracking', 'Working shown'],
   },
   {
@@ -32,7 +32,7 @@ const gaps = [
   {
     n: '03',
     t: 'Guidance where the decision is made',
-    d: 'Riba, halal earnings, the rules of wealth, business ethics. The reference sits inside the app, next to the number you are actually looking at — not in a browser tab you will open later.',
+    d: 'Riba, halal earnings, financial planning, Islamic ethics. The reference sits inside the app, next to the number you are actually looking at — not in a browser tab you will open later.',
     tags: ['Riba', 'Halal earnings', 'Daily verse'],
   },
   {
@@ -44,8 +44,8 @@ const gaps = [
   {
     n: '05',
     t: 'Private by construction, not by promise',
-    d: 'Messages are parsed on your device and never uploaded. There is no bank credential to hand over, and a PIN-locked vault for the holdings you would rather not have on screen.',
-    tags: ['On-device', 'No credentials', 'PIN vault'],
+    d: 'Bank alerts are read on your phone first, and OTPs and personal texts are ignored. There is no bank credential to hand over, and a PIN-locked vault for the holdings you would rather not have on screen.',
+    tags: ['Alerts only', 'No credentials', 'PIN vault'],
   },
   {
     n: '06',
@@ -283,9 +283,9 @@ export default function WhyPage() {
             <Reveal delay={120}>
               <ul className="mt-9 space-y-5">
                 {[
-                  { t: 'It knows what you hold', d: 'Cash, bank, gold, silver, stock, receivables and property, kept current as your transactions land.' },
-                  { t: 'It knows the threshold', d: 'Nisab is the lower of 87.48g of gold and 612.36g of silver, priced at live rates rather than last year’s.' },
-                  { t: 'It knows the date', d: 'The Hawl starts when you cross Nisab, pauses if you fall below, and completes on its own.' },
+                  { t: 'It knows what you hold', d: 'Cash, bank, gold, silver, investments and business stock, kept current as your transactions land.' },
+                  { t: 'It knows the threshold', d: 'Nisab is 85g of gold at 22K or 24K, priced at the live rate or your jeweller’s, rather than last year’s.' },
+                  { t: 'It knows the date', d: 'The Hawl starts when you cross Nisab, resets if you fall below, and completes on its own.' },
                   { t: 'It shows the working', d: 'Every figure is traceable to the assets behind it, so you can check it against your own reckoning.' },
                 ].map((item) => (
                   <li key={item.t} className="flex gap-4">

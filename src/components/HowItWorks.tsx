@@ -28,9 +28,9 @@ function StageFrame({ children }: { children: React.ReactNode }) {
 /** Step 1 — the onboarding survey filling itself in. */
 function BaselineStage() {
   const rows = [
-    { label: 'Monthly income', value: '৳85,000' },
-    { label: 'Accounts', value: '3' },
-    { label: 'Assets & liabilities', value: '5 logged' },
+    { label: 'Country · currency', value: 'Bangladesh · BDT' },
+    { label: 'Income range', value: '৳70,001–1,00,000' },
+    { label: 'Goals', value: '3 chosen' },
   ];
   return (
     <StageFrame>
@@ -138,7 +138,7 @@ const steps = [
   {
     n: '01',
     title: 'Set your baseline',
-    body: 'A short survey captures your income, your accounts, and what you already own and owe. Two minutes, once.',
+    body: 'A short survey sets your country and currency, your income range and your goals, and switches on SMS capture. Two minutes, once.',
     stage: <BaselineStage />,
   },
   {

@@ -5,20 +5,13 @@ import { Button } from '@/components/Button';
 import { Reveal } from '@/components/Reveal';
 import {
   billing,
-  extraPlans,
-  plans,
   taka,
   yearlySavingsPct,
   type BillingCycle,
+  type SubscriptionPlan,
 } from '@/lib/site';
 
 const cycles: BillingCycle[] = ['monthly', 'yearly'];
-
-/** The best saving on offer, so the toggle badge can never overstate it. */
-const bestSaving = Math.max(
-  0,
-  ...plans.map((p) => yearlySavingsPct(p.amounts) ?? 0),
-);
 
 function Check({ featured }: { featured: boolean }) {
   return (
@@ -40,9 +33,12 @@ function Check({ featured }: { featured: boolean }) {
 function CycleToggle({
   cycle,
   onChange,
+  bestSaving,
 }: {
   cycle: BillingCycle;
   onChange: (c: BillingCycle) => void;
+  /** The best yearly saving on offer, so the badge can never overstate it. */
+  bestSaving: number;
 }) {
   return (
     <div className="flex justify-center">
@@ -84,20 +80,22 @@ function CycleToggle({
   );
 }
 
+/** `plans` come from the page (built from live or fallback plan numbers — see lib/plans.ts). */
 export function PricingCards({
+  plans,
   showToggle = true,
-  showExtras = true,
 }: {
+  plans: SubscriptionPlan[];
   showToggle?: boolean;
-  showExtras?: boolean;
 }) {
+  const bestSaving = Math.max(0, ...plans.map((p) => yearlySavingsPct(p.amounts) ?? 0));
   const [cycle, setCycle] = useState<BillingCycle>('yearly');
 
   return (
     <div>
-      {showToggle ? <CycleToggle cycle={cycle} onChange={setCycle} /> : null}
+      {showToggle ? <CycleToggle cycle={cycle} onChange={setCycle} bestSaving={bestSaving} /> : null}
 
-      <div className={`grid gap-5 sm:grid-cols-2 xl:grid-cols-4 ${showToggle ? 'mt-12' : ''}`}>
+      <div className={`mx-auto grid max-w-4xl gap-5 sm:grid-cols-2 ${showToggle ? 'mt-12' : ''}`}>
         {plans.map((plan, i) => {
           const amount = plan.amounts[cycle];
           const free = amount === 0;
@@ -142,7 +140,7 @@ export function PricingCards({
                 </p>
 
                 {/* Height is reserved either way, so switching billing period
-                    never knocks the four cards out of alignment. */}
+                    never knocks the cards out of alignment. */}
                 <p
                   className={`mt-2 min-h-[2.2rem] text-[0.78rem] font-semibold leading-snug ${
                     plan.featured ? 'text-gold-light/80' : 'text-slate-body'
@@ -181,53 +179,9 @@ export function PricingCards({
       </div>
 
       <p className="mt-8 text-center text-[0.85rem] text-slate-body">
-        Prices shown in {billing.currency}. You are charged in your local currency at your app
-        store&apos;s rate, and can move between plans at any time.
+        Prices shown in {billing.currency}. Pay in the app by card, bKash or Nagad through our
+        secure payment partner, and cancel any time from Profile → Subscription.
       </p>
-
-      {showExtras ? (
-        <div className="mt-14">
-          <h3 className="text-center text-[0.72rem] font-bold uppercase tracking-[0.2em] text-slate-body">
-            Also available
-          </h3>
-          <div className="mt-6 grid gap-5 lg:grid-cols-2">
-            {extraPlans.map((plan, i) => (
-              <Reveal key={plan.id} delay={i * 100} className="h-full">
-                <div className="glass glass-hover flex h-full flex-col gap-6 rounded-3xl p-7 sm:flex-row sm:items-start">
-                  <div className="sm:w-[46%] sm:shrink-0">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-widest text-gold-light">
-                      {plan.kicker}
-                    </p>
-                    <h4 className="mt-2 text-[1.3rem] font-extrabold tracking-tight text-ink">{plan.name}</h4>
-                    <p className="mt-3 flex items-baseline gap-1.5">
-                      <span className="text-[1.85rem] font-extrabold leading-none tracking-tight text-ink">
-                        {plan.price}
-                      </span>
-                      <span className="text-[0.82rem] font-medium text-slate-body">{plan.cadence}</span>
-                    </p>
-                    <p className="mt-1.5 text-[0.78rem] font-semibold text-slate-body">{plan.footnote}</p>
-                    <p className="mt-3 text-[0.88rem] leading-relaxed text-slate-body">{plan.summary}</p>
-                  </div>
-
-                  <div className="flex flex-1 flex-col">
-                    <ul className="flex-1 space-y-2.5">
-                      {plan.features.map((f) => (
-                        <li key={f} className="flex gap-2.5">
-                          <Check featured={false} />
-                          <span className="text-[0.85rem] leading-snug text-ink/85">{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Button href={plan.href} variant="primary" size="sm" className="mt-5 w-full sm:w-auto sm:self-start">
-                      {plan.cta}
-                    </Button>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

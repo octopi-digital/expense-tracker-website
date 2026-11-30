@@ -11,7 +11,7 @@ import { features, type Feature } from '@/lib/site';
  * scannable without competing with the phone mockups further down the page.
  */
 
-const accents: Record<Feature['accent'], { hex: string; tint: string; icon: string }> = {
+export const accents: Record<Feature['accent'], { hex: string; tint: string; icon: string }> = {
   /* Bright variants: these sit on the dark world, where the original
      light-background hexes fell to ~3:1. */
   green: { hex: '#3FE07E', tint: 'rgba(25,204,80,0.10)', icon: 'from-emerald-brand to-green-bright' },
@@ -21,7 +21,7 @@ const accents: Record<Feature['accent'], { hex: string; tint: string; icon: stri
   orange: { hex: '#FFB74D', tint: 'rgba(240,157,5,0.11)', icon: 'from-[#B87503] to-expense' },
 };
 
-const icons: Record<string, React.ReactNode> = {
+export const icons: Record<string, React.ReactNode> = {
   capture: <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 2.6V18h16V7.6l-8 5.3-8-5.3Z" />,
   zakat: <path d="M12 2 3 6v6c0 5 3.8 8.9 9 10 5.2-1.1 9-5 9-10V6l-9-4Zm0 5.4 1.4 3.1 3.4.4-2.5 2.3.7 3.3-3-1.7-3 1.7.7-3.3-2.5-2.3 3.4-.4L12 7.4Z" />,
   'ai-coach': <path d="M12 2.5 13.9 8.1 19.5 10 13.9 11.9 12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5ZM18.7 15.4l.9 2.6 2.4.9-2.4.9-.9 2.7-1-2.7-2.3-.9 2.3-.9 1-2.6ZM5 14.5l.7 2 1.8.7-1.8.7-.7 2-.7-2-1.8-.7 1.8-.7.7-2Z" />,

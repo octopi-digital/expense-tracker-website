@@ -69,7 +69,7 @@ const areas = [
     k: 'Your obligations',
     t: 'Zakat stops being a yearly scramble',
     points: [
-      'Nisab tracked against live gold and silver rates',
+      'Nisab of 85g gold, at the live rate or your own',
       'The Hawl started, paused and completed without you watching it',
       '2.5% across every asset, with each figure traceable',
       'Sadaqah logged separately, and interest kept out of the base',
@@ -81,7 +81,7 @@ const areas = [
     t: 'Nothing leaves your phone that did not need to',
     points: [
       'No bank credentials, because there is nothing to log into',
-      'Messages parsed on the device rather than uploaded',
+      'Bank alerts read on your phone first — OTPs and personal texts ignored',
       'A PIN-locked vault for holdings you would rather not display',
       'Answers about your own numbers instead of generic advice',
     ],
@@ -94,7 +94,7 @@ const timeline = [
   {
     when: 'Day one',
     t: 'A baseline that took two minutes',
-    d: 'A short survey captures your income, your accounts, and what you already own and owe. From that moment there is a number where there used to be a guess.',
+    d: 'A short survey sets your country and currency, your income range and your goals, and switches on SMS capture. From then on there is a number where there used to be a guess.',
   },
   {
     when: 'The first week',

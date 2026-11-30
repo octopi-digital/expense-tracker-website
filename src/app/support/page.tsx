@@ -6,7 +6,8 @@ import { FaqAccordion } from '@/components/FaqAccordion';
 import { PageHero } from '@/components/PageHero';
 import { Reveal } from '@/components/Reveal';
 import { SectionHeading } from '@/components/SectionHeading';
-import { faqs, site } from '@/lib/site';
+import { getPlanFacts } from '@/lib/plans';
+import { buildFaqs, site } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Support',
@@ -17,22 +18,27 @@ export const metadata: Metadata = {
 const channels = [
   {
     t: 'In-app live chat',
-    d: 'The fastest route. Profile → Help & Support → Live Chat. Premium messages are answered first.',
+    d: 'The fastest route. Profile → Help & Support → Live Support. Premium members get priority support.',
     i: 'M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-.9 0-1.7-.1-2.5-.3L4 21l1.3-3.6C3.9 16 3 13.4 3 10.6 3 6.4 7 3 12 3Z',
   },
   {
     t: 'Submit a ticket',
-    d: 'For anything that needs a look at your account. Track the reply under Profile → My Tickets.',
+    d: 'For anything that needs a look at your account. Add up to three screenshots or files, and track the reply under Help & Support → My Tickets.',
     i: 'M4 4h16a1 1 0 0 1 1 1v5a2.5 2.5 0 0 0 0 5v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a2.5 2.5 0 0 0 0-5V5a1 1 0 0 1 1-1Z',
   },
   {
     t: 'Email us',
-    d: `Write to ${site.email} and we reply within one business day.`,
+    d: `Write to ${site.email} and we reply within 24 hours.`,
     i: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 2.6V18h16V7.6l-8 5.3-8-5.3Z',
   },
 ];
 
-export default function SupportPage() {
+/** Re-read live prices at most once an hour — matches REVALIDATE_SECONDS in lib/plans.ts. */
+export const revalidate = 3600;
+
+export default async function SupportPage() {
+  const faqs = buildFaqs(await getPlanFacts());
+
   return (
     <>
       <PageHero
@@ -91,7 +97,7 @@ export default function SupportPage() {
               align="left"
               eyebrow="Contact"
               title="Send us a message"
-              lede="Tell us what you are running into and we will get back to you within one business day."
+              lede="Tell us what you are running into and we will get back to you within 24 hours."
             />
             <Reveal delay={120}>
               <dl className="mt-9 space-y-5 text-[0.95rem]">
@@ -105,7 +111,7 @@ export default function SupportPage() {
                 </div>
                 <div>
                   <dt className="font-bold text-ink">Response time</dt>
-                  <dd className="mt-1 text-slate-body">Within one business day. Premium tickets are prioritised.</dd>
+                  <dd className="mt-1 text-slate-body">Within 24 hours. Premium members get priority support.</dd>
                 </div>
                 <div>
                   <dt className="font-bold text-ink">Account deletion</dt>

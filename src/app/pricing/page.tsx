@@ -5,13 +5,19 @@ import { PageHero } from '@/components/PageHero';
 import { PricingCards } from '@/components/PricingCards';
 import { Reveal } from '@/components/Reveal';
 import { SectionHeading } from '@/components/SectionHeading';
+import { getPlanFacts } from '@/lib/plans';
 import {
-  faqs,
-  planComparison,
-  plans,
+  buildFaqs,
+  buildPlanComparison,
+  buildPlans,
+  PRICE_FAQ_Q,
+  taka,
   yearlySavingsPct,
   type ComparisonRow,
 } from '@/lib/site';
+
+/** Re-read live prices at most once an hour — matches REVALIDATE_SECONDS in lib/plans.ts. */
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -19,29 +25,18 @@ export const metadata: Metadata = {
     'Deenomics is free forever for tracking, Zakat, and the Islamic finance guide. Premium unlocks unlimited AI coaching, advanced analytics, unlimited goals, and data export.',
 };
 
-/** The billing-relevant subset, picked by question so reordering `faqs` is safe. */
-const billingFaqs = faqs.filter((f) =>
-  [
-    'Should I pay monthly or yearly?',
-    'How do I cancel Premium?',
-    'Is my financial data private?',
-  ].includes(f.q),
-);
+/** The billing-relevant FAQ questions, picked by question so reordering the list is safe. */
+const BILLING_FAQ_QS = [PRICE_FAQ_Q, 'How do I cancel Premium?', 'Is my financial data private?'];
 
-/** The 'not included' marker used throughout `planComparison`. */
+/** The 'not included' marker used throughout the comparison rows. */
 const EM_DASH = '\u2014';
 
-const bestYearlySaving = Math.max(
-  0,
-  ...plans.map((p) => yearlySavingsPct(p.amounts) ?? 0),
-);
+/** The column given the gold highlight in the comparison table. */
+const HIGHLIGHT = 'premium';
 
 const planColumns: { key: keyof Omit<ComparisonRow, 'label'>; label: string; accent: string }[] = [
   { key: 'free', label: 'Free', accent: 'text-green-bright' },
-  { key: 'basic', label: 'Basic', accent: 'text-green-bright' },
-  { key: 'premium', label: 'Premium', accent: 'text-green-bright' },
-  { key: 'family', label: 'Family', accent: 'text-gold-light' },
-  { key: 'business', label: 'Business', accent: 'text-slate-body' },
+  { key: 'premium', label: 'Premium', accent: 'text-gold-light' },
 ];
 
 function Cell({ value, highlight }: { value: string; highlight?: boolean }) {
@@ -68,7 +63,14 @@ function Cell({ value, highlight }: { value: string; highlight?: boolean }) {
   );
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const facts = await getPlanFacts();
+  const plans = buildPlans(facts);
+  const planComparison = buildPlanComparison(facts);
+  const billingFaqs = buildFaqs(facts).filter((f) => BILLING_FAQ_QS.includes(f.q));
+  const premium = plans.find((p) => p.id === 'premium')!;
+  const premiumYearlySaving = yearlySavingsPct(premium.amounts);
+
   return (
     <>
       <PageHero
@@ -79,23 +81,23 @@ export default function PricingPage() {
             <span className="text-gradient-gold">Premium</span> where it helps.
           </>
         }
-        lede={`Tracking your money and calculating your Zakat should not be behind a paywall. They never will be. Everything above Free is optional \u2014 from \u09f3149 a month, with up to ${bestYearlySaving}% off when you pay yearly.`}
+        lede={`Tracking your money and calculating your Zakat should not be behind a paywall. They never will be. Premium is optional \u2014 ${taka(premium.amounts.monthly)} a month, or ${taka(premium.amounts.yearly)} a year${premiumYearlySaving ? ` and ${premiumYearlySaving}% off` : ''}.`}
       />
 
       <section className="overflow-hidden pane-tint py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <PricingCards />
+          <PricingCards plans={plans} />
         </div>
       </section>
 
       {/* -------------------------------------------- Comparison table */}
       <section className="overflow-hidden pane py-24 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8">
           <SectionHeading eyebrow="Side by side" title="Compare every feature" />
 
           <Reveal delay={100} className="mt-12">
             <div className="glass overflow-x-auto rounded-3xl">
-              <table className="w-full min-w-[54rem] border-collapse text-left">
+              <table className="w-full min-w-[30rem] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/[0.06]">
                     <th scope="col" className="px-5 py-5 text-[0.78rem] font-bold uppercase tracking-widest text-slate-body">
@@ -106,7 +108,7 @@ export default function PricingPage() {
                         key={col.key}
                         scope="col"
                         className={`px-4 py-5 text-center text-[0.78rem] font-bold uppercase tracking-widest ${col.accent} ${
-                          col.key === 'family' ? 'bg-[rgba(215,162,37,0.06)]' : ''
+                          col.key === HIGHLIGHT ? 'bg-[rgba(215,162,37,0.06)]' : ''
                         }`}
                       >
                         {col.label}
@@ -123,9 +125,9 @@ export default function PricingPage() {
                       {planColumns.map((col) => (
                         <td
                           key={col.key}
-                          className={`px-4 py-4 text-center ${col.key === 'family' ? 'bg-[rgba(215,162,37,0.06)]' : ''}`}
+                          className={`px-4 py-4 text-center ${col.key === HIGHLIGHT ? 'bg-[rgba(215,162,37,0.06)]' : ''}`}
                         >
-                          <Cell value={row[col.key]} highlight={col.key === 'family'} />
+                          <Cell value={row[col.key]} highlight={col.key === HIGHLIGHT} />
                         </td>
                       ))}
                     </tr>
@@ -137,10 +139,10 @@ export default function PricingPage() {
 
           <Reveal delay={140}>
             <p className="mt-8 text-center text-[0.9rem] leading-relaxed text-slate-body">
-              Paid plans are billed through Google Play in your local currency. Lifetime is a
-              single payment; every other plan renews until you cancel it, which you can do at
-              any time from Profile → Subscription. Your features stay active until the end of
-              the period you have already paid for.
+              Premium is paid in the app by card, bKash or Nagad through our secure payment
+              partner, in BDT. Each payment covers one month or one year and is never charged
+              automatically — we remind you before it runs out. If you cancel from Profile →
+              Subscription, Premium stays active until the end of the period you have paid for.
             </p>
           </Reveal>
         </div>

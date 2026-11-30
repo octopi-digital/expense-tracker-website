@@ -32,12 +32,12 @@ const engineSteps = [
   {
     n: '01',
     title: 'It values what you hold',
-    body: 'Cash, bank balances, gold and silver by weight, business stock, investments, and receivables — pulled from the assets you already log in the app, valued at today’s rates.',
+    body: 'Cash, bank balances, gold and silver, business stock, and investments — pulled from the assets you already log in the app, valued at today’s rates.',
   },
   {
     n: '02',
     title: 'It watches the Nisab',
-    body: 'Your net zakatable wealth is compared against the lower of the gold (87.48g) and silver (612.36g) thresholds, using live metal prices, every day.',
+    body: 'Your net zakatable wealth is compared against a gold Nisab of 85g at 22K or 24K, priced at the live rate or the one your jeweller quotes.',
   },
   {
     n: '03',
@@ -62,7 +62,7 @@ export default function ZakatPage() {
             <span className="text-gradient-gold">correctly</span>
           </>
         }
-        lede="Nisab against live gold and silver rates. A Hawl cycle that tracks itself. And every asset you own counted properly — so the figure you give is the figure you owe."
+        lede="Nisab against 85g of gold at today’s rate. A Hawl cycle that tracks itself. And every asset you own counted properly — so the figure you give is the figure you owe."
       >
         <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <Button href="#calculator" variant="gold" size="lg">

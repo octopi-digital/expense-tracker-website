@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const requirements = [
-  { k: 'Android', v: '8.0 (Oreo) and above' },
+  { k: 'Android', v: '7.0 (Nougat) and above' },
   { k: 'iOS', v: 'Coming soon' },
   { k: 'Size', v: 'Around 40 MB' },
   { k: 'Price', v: 'Free, with optional Premium' },
@@ -23,19 +23,19 @@ const requirements = [
 const permissions = [
   {
     t: 'Notification access',
-    d: 'So Deenomics can read the bank and payment alerts that arrive on your phone and turn them into draft transactions. Optional — you can log everything by hand instead.',
+    d: 'So tap payments, like Google Pay, that send no SMS are still recorded. Only notifications from a short list of wallet and banking apps are read; every other app is ignored. Optional — you can log everything by hand instead.',
   },
   {
     t: 'SMS read access',
-    d: 'The same job for banks that still send plain SMS. Messages are parsed on your device and never uploaded.',
+    d: 'Turns your bank and wallet SMS alerts into draft transactions. OTPs, offers and personal texts are ignored on your phone. Transaction alerts are sent to our server to be read; only the details are kept, never the message text.',
   },
   {
     t: 'Microphone',
-    d: 'Only while you are speaking to the AI coach or dictating a transaction. Nothing is recorded in the background.',
+    d: 'Only while you are speaking to the AI coach, on a voice call, or dictating an entry. Nothing is recorded in the background.',
   },
   {
     t: 'Camera & photos',
-    d: 'For attaching a receipt to a transaction or setting your profile picture. Access is requested at the moment you use it.',
+    d: 'For sending a photo to the AI coach, attaching an image to a support ticket, or setting your profile picture. Access is requested at the moment you use it.',
   },
 ];
 

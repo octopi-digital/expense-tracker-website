@@ -3,35 +3,47 @@
 import { useMemo, useState } from 'react';
 
 /**
- * A working Nisab + Zakat calculator, matching the method the app uses:
- * zakatable assets minus immediate liabilities, measured against the lower
- * of the gold (87.48g) and silver (612.36g) Nisab, then 2.5% if it qualifies.
+ * A working Nisab + Zakat calculator, using the same method as the app
+ * (expense-tracker-server/src/services/zakat): zakatable assets minus
+ * liabilities, measured against a gold Nisab of 85g at the chosen karat,
+ * then 2.5% if it qualifies. Silver held still counts as wealth; only the
+ * threshold is gold-based (the app reserves a silver Nisab for later).
  *
- * Metal rates are visitor-editable because they move daily and this page is
- * static — the app itself pulls live rates.
+ * The gold rate is visitor-editable because it moves daily and this page is
+ * static — in the app you enter your jeweller's rate or use the live one.
  */
-const NISAB_GOLD_G = 87.48;
-const NISAB_SILVER_G = 612.36;
+const NISAB_GOLD_G = 85;
+/** 1 vori (bhori) = 11.664 g — the Bangladesh gold unit. */
+const GRAMS_PER_VORI = 11.664;
 
+type Karat = '22k' | '24k';
+const KARATS: Karat[] = ['22k', '24k'];
+/** Gold fineness out of 24, used to re-base a 24K rate to 22K. */
+const FINENESS: Record<Karat, number> = { '24k': 24, '22k': 22 };
+
+/** The app's supported currencies. `gold24` is an indicative 24K rate per gram — edit it to today's. */
 const currencies = [
-  { code: 'BDT', symbol: '৳', gold: 14500, silver: 175 },
-  { code: 'USD', symbol: '$', gold: 118, silver: 1.4 },
-  { code: 'GBP', symbol: '£', gold: 92, silver: 1.1 },
-  { code: 'INR', symbol: '₹', gold: 9800, silver: 118 },
-  { code: 'MYR', symbol: 'RM', gold: 520, silver: 6.2 },
-  { code: 'AED', symbol: 'AED', gold: 432, silver: 5.2 },
+  { code: 'BDT', symbol: '৳', gold24: 14500 },
+  { code: 'USD', symbol: '$', gold24: 118 },
+  { code: 'GBP', symbol: '£', gold24: 92 },
+  { code: 'EUR', symbol: '€', gold24: 108 },
+  { code: 'AED', symbol: 'AED', gold24: 432 },
+  { code: 'SAR', symbol: 'SAR', gold24: 442 },
 ] as const;
 
-type AssetKey = 'cash' | 'bank' | 'goldG' | 'silverG' | 'investments' | 'business' | 'receivables';
+const defaultRate = (gold24: number, karat: Karat) =>
+  String(Math.round((gold24 * FINENESS[karat]) / 24));
 
+type AssetKey = 'cash' | 'bank' | 'goldG' | 'silver' | 'investments' | 'business';
+
+/** The asset types the app counts as zakatable by default. */
 const assetFields: { key: AssetKey; label: string; hint: string; unit: 'money' | 'grams' }[] = [
   { key: 'cash', label: 'Cash in hand', hint: 'Notes, coins, wallet balances', unit: 'money' },
   { key: 'bank', label: 'Bank balances', hint: 'Current, savings, mobile money', unit: 'money' },
-  { key: 'goldG', label: 'Gold', hint: 'Total weight in grams', unit: 'grams' },
-  { key: 'silverG', label: 'Silver', hint: 'Total weight in grams', unit: 'grams' },
+  { key: 'goldG', label: 'Gold', hint: `Total weight in grams (1 vori = ${GRAMS_PER_VORI}g)`, unit: 'grams' },
+  { key: 'silver', label: 'Silver', hint: 'Market value of the silver you hold', unit: 'money' },
   { key: 'investments', label: 'Investments', hint: 'Shares, funds, sukuk at market value', unit: 'money' },
   { key: 'business', label: 'Business stock', hint: 'Goods held for sale, at cost', unit: 'money' },
-  { key: 'receivables', label: 'Money owed to you', hint: 'Loans you expect to be repaid', unit: 'money' },
 ];
 
 export function ZakatCalculator() {
@@ -40,16 +52,15 @@ export function ZakatCalculator() {
     cash: '',
     bank: '',
     goldG: '',
-    silverG: '',
+    silver: '',
     investments: '',
     business: '',
-    receivables: '',
   });
   const [liabilities, setLiabilities] = useState('');
 
   const currency = currencies.find((c) => c.code === currencyCode) ?? currencies[0];
-  const [goldRate, setGoldRate] = useState(String(currency.gold));
-  const [silverRate, setSilverRate] = useState(String(currency.silver));
+  const [karat, setKarat] = useState<Karat>('22k');
+  const [goldRate, setGoldRate] = useState(defaultRate(currency.gold24, '22k'));
 
   const num = (v: string) => {
     const n = Number.parseFloat(v.replace(/,/g, ''));
@@ -59,26 +70,26 @@ export function ZakatCalculator() {
   const onCurrencyChange = (code: string) => {
     const next = currencies.find((c) => c.code === code) ?? currencies[0];
     setCurrencyCode(code);
-    setGoldRate(String(next.gold));
-    setSilverRate(String(next.silver));
+    setGoldRate(defaultRate(next.gold24, karat));
+  };
+
+  const onKaratChange = (k: Karat) => {
+    setKarat(k);
+    setGoldRate(defaultRate(currency.gold24, k));
   };
 
   const result = useMemo(() => {
     const gold = num(goldRate);
-    const silver = num(silverRate);
 
-    const metalValue = num(values.goldG) * gold + num(values.silverG) * silver;
-    const monetary =
-      num(values.cash) + num(values.bank) + num(values.investments) + num(values.business) + num(values.receivables);
+    const metalValue = num(values.goldG) * gold + num(values.silver);
+    const monetary = num(values.cash) + num(values.bank) + num(values.investments) + num(values.business);
 
     const assets = metalValue + monetary;
     const net = Math.max(0, assets - num(liabilities));
 
-    const goldNisab = NISAB_GOLD_G * gold;
-    const silverNisab = NISAB_SILVER_G * silver;
-    // The lower threshold is used, so that more people qualify to give.
-    const nisab = Math.min(goldNisab || Infinity, silverNisab || Infinity);
-    const nisabKnown = Number.isFinite(nisab);
+    // 85g of gold at the chosen karat's rate, as the app calculates it.
+    const nisab = NISAB_GOLD_G * gold;
+    const nisabKnown = nisab > 0;
 
     const due = nisabKnown && net >= nisab;
     return {
@@ -90,7 +101,7 @@ export function ZakatCalculator() {
       zakat: due ? net * 0.025 : 0,
       progress: nisabKnown && nisab > 0 ? Math.min(100, (net / nisab) * 100) : 0,
     };
-  }, [values, liabilities, goldRate, silverRate]);
+  }, [values, liabilities, goldRate]);
 
   const fmt = (n: number) =>
     `${currency.symbol} ${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
@@ -143,7 +154,7 @@ export function ZakatCalculator() {
         <div className="mt-8 border-t border-divider pt-6">
           <h3 className="text-[1.2rem] font-extrabold tracking-tight text-ink">What you owe</h3>
           <label className="mt-4 block">
-            <span className="text-[0.9rem] font-bold text-ink">Immediate liabilities</span>
+            <span className="text-[0.9rem] font-bold text-ink">Liabilities</span>
             <input
               type="text"
               inputMode="decimal"
@@ -153,34 +164,41 @@ export function ZakatCalculator() {
               className={`mt-2 ${field}`}
             />
             <span className="mt-1.5 block text-[0.75rem] text-slate-body">
-              Debts and bills due now — not the full balance of a long-term loan.
+              Remaining balance of loans and debts — the app deducts these by default.
             </span>
           </label>
         </div>
 
-        <div className="mt-8 rounded-2xl bg-[#FAFBFB] p-5">
-          <p className="text-[0.85rem] font-bold text-ink">Metal rates, per gram</p>
+        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p className="text-[0.85rem] font-bold text-ink">Gold rate, per gram</p>
           <p className="mt-1 text-[0.78rem] text-slate-body">
-            Prices move daily — adjust these to today&apos;s rate for an accurate Nisab. The app uses live rates.
+            Prices move daily — enter the rate your local jeweller quotes for an accurate Nisab. In
+            the app you can also use the live rate.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[0.8rem] font-semibold text-slate-body">Gold ({currency.symbol}/g)</span>
+              <span className="text-[0.8rem] font-semibold text-slate-body">Karat</span>
+              <select
+                value={karat}
+                onChange={(e) => onKaratChange(e.target.value as Karat)}
+                className={`mt-1.5 ${field}`}
+              >
+                {KARATS.map((k) => (
+                  <option key={k} value={k}>
+                    {k.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-[0.8rem] font-semibold text-slate-body">
+                Gold {karat.toUpperCase()} ({currency.symbol}/g)
+              </span>
               <input
                 type="text"
                 inputMode="decimal"
                 value={goldRate}
                 onChange={(e) => setGoldRate(e.target.value)}
-                className={`mt-1.5 ${field}`}
-              />
-            </label>
-            <label className="block">
-              <span className="text-[0.8rem] font-semibold text-slate-body">Silver ({currency.symbol}/g)</span>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={silverRate}
-                onChange={(e) => setSilverRate(e.target.value)}
                 className={`mt-1.5 ${field}`}
               />
             </label>
@@ -233,7 +251,7 @@ export function ZakatCalculator() {
           </dl>
 
           <p className="glass-dark mt-6 rounded-xl px-4 py-3 text-[0.78rem] leading-relaxed text-white/50">
-            Nisab is taken as the lower of {NISAB_GOLD_G}g of gold and {NISAB_SILVER_G}g of silver.
+            Nisab is taken as {NISAB_GOLD_G}g of {karat.toUpperCase()} gold, the same as the app.
             This is an estimate for guidance — for a ruling on your specific situation, consult a
             qualified scholar.
           </p>

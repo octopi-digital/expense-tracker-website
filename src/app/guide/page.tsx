@@ -290,7 +290,7 @@ export default function GuidePage() {
                 </p>
                 <ul className="mt-5 space-y-2 text-[0.92rem] text-white/60">
                   <li>· Assessed on assets, less immediate liabilities</li>
-                  <li>· Nisab is the lower of 87.48g gold or 612.36g silver</li>
+                  <li>· Nisab is 85g of gold (some scholars use 612.36g of silver)</li>
                   <li>· The year (Hawl) restarts if you fall below Nisab</li>
                 </ul>
               </div>

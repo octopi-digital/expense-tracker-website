@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
 import { CtaBand } from '@/components/CtaBand';
-import { FeatureIndex } from '@/components/FeatureIndex';
+import { CaptureDive } from '@/components/deepdive/CaptureDive';
+import { CoachDive } from '@/components/deepdive/CoachDive';
+import { GoalsDive } from '@/components/deepdive/GoalsDive';
+import { GuideDive } from '@/components/deepdive/GuideDive';
+import { WealthDive } from '@/components/deepdive/WealthDive';
+import { ZakatDive } from '@/components/deepdive/ZakatDive';
+import { accents } from '@/components/FeatureIndex';
+import { FeatureShowcase } from '@/components/FeatureShowcase';
 import { PageHero } from '@/components/PageHero';
-import { AiScreen, HomeScreen, InboxScreen, PhoneFrame, ZakatScreen } from '@/components/PhoneMockup';
 import { Reveal } from '@/components/Reveal';
-import { Eyebrow } from '@/components/SectionHeading';
-import { features } from '@/lib/site';
+import { SectionHeading } from '@/components/SectionHeading';
+import { appCapabilities, features } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Features',
@@ -13,14 +19,14 @@ export const metadata: Metadata = {
     'Automatic transaction capture, a Zakat engine, an AI coach that knows your numbers, goals from Hajj to your first home, and the Islamic finance guide — everything Deenomics does, in detail.',
 };
 
-/** Each deep-dive section is paired with the screen it best illustrates. */
-const screenFor: Record<string, React.ReactNode> = {
-  capture: <InboxScreen />,
-  zakat: <ZakatScreen />,
-  'ai-coach': <AiScreen />,
-  goals: <HomeScreen />,
-  wealth: <HomeScreen />,
-  guide: <AiScreen />,
+/** Each pillar's interactive deep dive, keyed by its slug in `features`. */
+const DIVES: Record<string, (p: { accent: string; dark: boolean }) => React.ReactNode> = {
+  capture: CaptureDive,
+  zakat: ZakatDive,
+  'ai-coach': CoachDive,
+  goals: GoalsDive,
+  wealth: WealthDive,
+  guide: GuideDive,
 };
 
 export default function FeaturesPage() {
@@ -37,79 +43,51 @@ export default function FeaturesPage() {
         lede="Six pillars, one app. Tracking that runs itself, obligations that calculate themselves, and guidance you can actually ask questions of."
       />
 
-      <section className="overflow-hidden pane-tint py-20 sm:py-24">
+      <section className="relative overflow-hidden pane-tint py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <FeatureIndex withIntro={false} />
+          <FeatureShowcase withIntro={false} detailLinks />
         </div>
       </section>
 
+      {/* The six deep dives — interactive, one per screen. Light and dark
+          panes alternate as before; ids match the showcase's detail links. */}
       {features.map((feature, i) => {
-        const flipped = i % 2 === 1;
-        const dark = i % 2 === 1;
-        return (
-          <section
-            key={feature.slug}
-            id={feature.slug}
-            className={`scroll-mt-24 overflow-hidden py-24 sm:py-28 ${
-              dark ? 'pane-ink' : 'pane'
-            }`}
-          >
-            <div
-              className={`mx-auto grid max-w-7xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2 ${
-                flipped ? '' : ''
-              }`}
-            >
-              <div className={flipped ? 'lg:order-2' : ''}>
-                <Reveal>
-                  <Eyebrow tone={dark ? 'light' : 'dark'}>{feature.eyebrow}</Eyebrow>
-                  <h2
-                    className={`mt-5 text-balance text-3xl font-extrabold leading-[1.14] tracking-tight sm:text-4xl ${
-                      dark ? 'text-white' : 'text-ink'
-                    }`}
-                  >
-                    {feature.title}
-                  </h2>
-                  <p
-                    className={`mt-5 text-pretty text-[1.05rem] leading-relaxed ${
-                      dark ? 'text-white/60' : 'text-slate-body'
-                    }`}
-                  >
-                    {feature.detail}
-                  </p>
-                </Reveal>
+        const Dive = DIVES[feature.slug];
+        return Dive ? <Dive key={feature.slug} accent={accents[feature.accent].hex} dark={i % 2 === 1} /> : null;
+      })}
 
-                <Reveal delay={120}>
-                  <ul className="mt-8 space-y-4">
-                    {feature.points.map((point) => (
-                      <li key={point} className="flex gap-3.5">
-                        <span
-                          className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full ${
-                            dark ? 'bg-gold/20 text-gold-light' : 'bg-green-tint text-green-bright'
-                          }`}
-                        >
-                          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M4 12.5 9.5 18 20 6.5" />
-                          </svg>
-                        </span>
-                        <span className={`text-[0.98rem] leading-relaxed ${dark ? 'text-white/80' : 'text-ink/85'}`}>
-                          {point}
-                        </span>
+      {/* ------------------------------------------ More in the app */}
+      <section id="more" className="scroll-mt-24 overflow-hidden pane py-24 sm:py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="More in the app"
+            title="The details that make it work"
+            lede="Behind the six pillars: the smaller features you will use every week."
+          />
+
+          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {appCapabilities.map((c, i) => (
+              <Reveal key={c.title} delay={(i % 3) * 90} className="h-full">
+                <div className="glass glass-hover flex h-full flex-col rounded-3xl p-7">
+                  <p className="text-[0.68rem] font-bold uppercase tracking-widest text-green-bright">{c.area}</p>
+                  <h3 className="mt-2.5 text-pretty text-[1.15rem] font-extrabold leading-tight tracking-tight text-ink">
+                    {c.title}
+                  </h3>
+                  <p className="mt-3 flex-1 text-[0.93rem] leading-relaxed text-slate-body">{c.body}</p>
+                  <ul className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    {c.chips.map((chip, t) => (
+                      <li key={chip} className="flex items-center gap-2.5 text-[0.8rem] font-semibold text-ink/60">
+                        {t > 0 ? <span aria-hidden="true" className="h-1 w-1 rounded-full bg-ink/20" /> : null}
+                        {chip}
                       </li>
                     ))}
                   </ul>
-                </Reveal>
-              </div>
-
-              <Reveal
-                delay={100}
-                className={`flex justify-center ${flipped ? 'lg:order-1 lg:justify-start' : 'lg:justify-end'}`}
-              >
-                <PhoneFrame glow={dark}>{screenFor[feature.slug]}</PhoneFrame>
+                </div>
               </Reveal>
-            </div>
-          </section>
-        );
-      })}
+            ))}
+          </div>
+        </div>
+      </section>
 
       <CtaBand
         title="See it working on your own numbers"
