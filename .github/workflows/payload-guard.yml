@@ -1,0 +1,50 @@
+name: payload-guard
+
+# Fails any push or pull request that carries the malware pattern force-pushed into this
+# repo on 2026-10-02/03: code hidden far off-screen on the last line of a config file,
+# droppers disguised as font files, and VS Code tasks that run when the folder is opened.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: No code hidden behind a long run of spaces
+        run: |
+          hits=$(git grep -lIE ' {80,}[^ |]' -- . ':!*.md' ':!*.svg' ':!*lock.json' ':!*.lock' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Code hidden behind a long run of spaces in:"
+            echo "$hits"
+            exit 1
+          fi
+
+      - name: No dropper files or auto-run editor tasks
+        run: |
+          files=$(git ls-files | grep -E '(^|/)\.vscode/tasks\.json$|/public/fonts/|(^|/)init$|(^|/)config\.bat$' || true)
+          autorun=$(git grep -lE 'folderOpen|task\.allowAutomaticTasks' -- '.vscode' || true)
+          scripts=$(git grep -lE 'node +[^" ]*\.(woff2?|ttf|otf|eot|orc)|node +init( |")' -- '*.json' || true)
+          if [ -n "$files$autorun$scripts" ]; then
+            echo "::error::Dropper pattern found in:"
+            printf '%s\n' $files $autorun $scripts
+            exit 1
+          fi
+
+      - name: No commits whose author and committer time zones disagree
+        run: |
+          bad=$(git log --format='%h %ad %cd %s' --date=format:%z HEAD | awk '$2 != $3')
+          if [ -n "$bad" ]; then
+            echo "::error::Re-created commits (author and committer time zones differ):"
+            echo "$bad"
+            exit 1
+          fi
