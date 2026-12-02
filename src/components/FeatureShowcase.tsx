@@ -169,7 +169,7 @@ function CaptureScene() {
 const SAMPLE_22K_RATE = Math.round((14500 * 22) / 24);
 const NISAB = 85 * SAMPLE_22K_RATE;
 const HAWL_DAYS = 354;
-const DAYS_HELD = 214;
+const DAYS_HELD = 220;
 
 function ZakatScene({ active }: { active: boolean }) {
   const [cash, setCash] = useState(900000);
