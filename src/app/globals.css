@@ -8785,3 +8785,38 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
 @media (prefers-reduced-motion: reduce) {
   .dh-copy > *, .dh-stage, .dh-phone > div, .dc-a, .dp-panel { animation: none; }
 }
+
+/* ---- touch comfort: bigger hit areas on phones and tablets, without moving anything.
+   Small links and switches get an invisible 44px-ish target; footer links get real height. */
+@media (max-width: 900px), (pointer: coarse) {
+  .fs-more,
+  .mi-more,
+  .zk-faq-link,
+  .su-faq-link,
+  .ft-help,
+  a.ft-credit,
+  .pz-switch,
+  .cp-switch { position: relative; }
+  .fs-more::after,
+  .mi-more::after,
+  .zk-faq-link::after,
+  .su-faq-link::after,
+  .ft-help::after,
+  a.ft-credit::after,
+  .pz-switch::after,
+  .cp-switch::after { content: ''; position: absolute; inset: -12px -6px; }
+  .gh-node::after,
+  .zh-moon::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+  .ft-cols ul { gap: 2px; }
+  .ft-link { min-height: 40px; }
+}
+
+/* very small phones: the Zakat ring's centre text stays inside the circle */
+@media (max-width: 380px) {
+  .zh-center { inset: 21%; padding: 8px; }
+  .zh-center small { font-size: 0.58rem; letter-spacing: 0.12em; }
+  .zh-center b { margin-top: 4px; font-size: 1.55rem; }
+  .zh-center span { font-size: 0.68rem; line-height: 1.3; }
+  .zh-bar { margin-top: 8px; }
+  .zh-center em { margin-top: 5px; font-size: 0.6rem; }
+}
