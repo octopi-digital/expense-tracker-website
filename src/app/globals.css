@@ -2022,13 +2022,11 @@ body {
   .dd-sec { padding: 80px 0; }
   .dd-wrap { grid-template-columns: 1fr; gap: 50px; }
   .dd-side { justify-content: center; padding-right: 0; }
-  .dd-float-slot { display: none; }
 }
 @media (max-width: 420px) {
   .dd-wrap { padding: 0 16px; }
   .dd-phone { width: 310px; }
   .dd-screen { height: 640px; }
-  .dd-step span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dd-sec *, .dd-sec *::before, .dd-sec *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
@@ -3157,10 +3155,9 @@ body {
 .fq-rest { margin-top: 8px; font-size: 0.96rem; line-height: 1.75; color: #a9c4b4; }
 
 @media (max-width: 640px) {
-  .fq-q { grid-template-columns: 1fr auto; gap: 12px; padding: 18px 16px 18px 20px; }
-  .fq-idx { display: none; }
+  .fq-q { grid-template-columns: 20px 1fr auto; gap: 10px; padding: 18px 14px 18px 16px; }
   .fq-text { font-size: 1.02rem; }
-  .fq-a { margin: 0 20px 20px 20px; }
+  .fq-a { margin: 0 18px 20px 46px; }
 }
 
 /* ---- home page layout: heading and help on the left, questions on the right */
@@ -4626,7 +4623,6 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
 }
 @media (max-width: 640px) {
   .hh-orbits { scale: 0.6; }
-  .hh-card { display: none; }
   .hh-tabs button { padding: 8px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4653,7 +4649,7 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
 .mq::after { bottom: 0; }
 .mq-band { display: flex; align-items: center; height: 76px; }
 .mq-label {
-  display: none;
+  display: inline-flex;
   flex: none;
   align-items: center;
   gap: 10px;
@@ -4667,7 +4663,6 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
   color: var(--color-gold-light);
 }
 .mq-label svg { width: 12px; height: 12px; opacity: 0.8; }
-@media (min-width: 768px) { .mq-label { display: inline-flex; } }
 .mq-row {
   flex: 1;
   min-width: 0;
@@ -5100,8 +5095,6 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
 .cp-btn.is-gold:hover { filter: brightness(1.06); }
 .cp-btn:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 2px; }
 @media (max-width: 640px) {
-  .cp-btn { display: none; }
-  .cp-plan b svg { display: none; }
   .cp-feat { padding-left: 12px; }
 }
 
@@ -6938,7 +6931,21 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
   pointer-events: none;
 }
 .gd-vs {
-  display: none;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px auto;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #0a2617;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 0 0 6px #08200f;
 }
 @media (min-width: 1024px) {
   .gd-vs {
@@ -6950,6 +6957,7 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
     place-items: center;
     width: 48px;
     height: 48px;
+    margin: 0;
     translate: -50% -50%;
     border-radius: 50%;
     font-size: 0.8rem;
@@ -7219,7 +7227,6 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
 .zh-today small { padding-left: 10px; border-left: 1px solid rgb(255 255 255 / 0.14); font-size: 0.76rem; color: rgb(255 255 255 / 0.5); }
 @media (max-width: 460px) {
   .zh-today { gap: 8px; padding: 8px 12px; font-size: 0.72rem; }
-  .zh-today small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .zh-moon.is-now::before, .zh-day, .zh-today { animation: none; } }
 @media (max-width: 640px) {
@@ -8819,4 +8826,38 @@ a.ft-credit:hover { color: var(--color-gold-light); background-size: 100% 1px; }
   .zh-center span { font-size: 0.68rem; line-height: 1.3; }
   .zh-bar { margin-top: 8px; }
   .zh-center em { margin-top: 5px; font-size: 0.6rem; }
+}
+
+/* ---- phones keep everything the desktop shows ---- */
+@media (max-width: 640px) {
+  .mq-label { gap: 7px; padding-right: 14px; margin-right: 0; font-size: 0.58rem; letter-spacing: 0.14em; white-space: nowrap; }
+  .mq-band { padding-left: 16px; }
+  .zh-today { white-space: normal; text-align: center; flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+  .zh-today small { padding-left: 0; border-left: 0; }
+  .cp-btn { padding-inline: 10px; font-size: 0.7rem; }
+}
+
+@media (max-width: 960px) {
+  /* the deep-dive floating cards sit inside the phone's width instead of hanging off its sides */
+  .dd-float { width: 172px; padding: 10px 12px; border-radius: 14px; }
+  .dd-float-slot.top { left: 4px; top: 84px; }
+  .dd-float-slot.bottom { left: auto; right: 4px; bottom: 84px; }
+}
+@media (max-width: 640px) {
+  .zh-today { width: max-content; max-width: calc(100vw - 40px); }
+  .zh-today > span { white-space: nowrap; }
+  .zh-today small { flex-basis: 100%; }
+}
+
+@media (max-width: 560px) {
+  /* the three flow steps keep their labels: icon on top, label underneath */
+  .dd-flow { align-items: flex-start; max-width: 100%; }
+  .dd-step { flex: none; flex-direction: column; gap: 7px; width: 72px; text-align: center; white-space: normal; font-size: 0.68rem; line-height: 1.25; }
+  .dd-wire { align-self: flex-start; margin-top: 15px; min-width: 14px; }
+}
+@media (max-width: 420px) {
+  .dd-phone { width: min(310px, calc(100vw - 32px)); }
+}
+@media (min-width: 561px) and (max-width: 960px) {
+  .dd-side { width: 100%; max-width: 470px; margin-inline: auto; }
 }
