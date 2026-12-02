@@ -1,6 +1,32 @@
-import { Button } from '@/components/Button';
-import { GeometricPattern, Ornament } from '@/components/Pattern';
-import { Reveal } from '@/components/Reveal';
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, type CSSProperties } from 'react';
+
+/**
+ * The closing call to action, shared by every page (each passes its own
+ * title and lede).
+ *
+ * A centred panel: a spotlight falls from its top edge, and behind the
+ * headline a rosette of the site's eight-point stars turns very slowly. The
+ * headline, the pitch and the two actions sit in the middle; along the
+ * bottom, the three steps to get going are joined by a line that draws
+ * itself when the panel comes into view.
+ */
+
+const steps = [
+  { title: 'Download the app', note: 'Free on Android' },
+  { title: 'Set your baseline', note: 'About two minutes' },
+  { title: 'Let it run', note: 'Your SMS do the rest' },
+];
+
+function Arrow() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12h13m-5-6 6 6-6 6" />
+    </svg>
+  );
+}
 
 export function CtaBand({
   title = 'Start managing your wealth the halal way',
@@ -9,34 +35,81 @@ export function CtaBand({
   title?: string;
   lede?: string;
 }) {
-  return (
-    <section className="relative overflow-hidden pane-ink pt-24 pb-16 sm:pt-32 sm:pb-20">
-      <GeometricPattern
-        className="mask-fade-bottom pointer-events-none absolute inset-0 h-full w-full"
-        opacity={0.09}
-        stroke="#FADB8A"
-      />
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(25,204,80,0.18), transparent 70%)' }}
-      />
+  const rootRef = useRef<HTMLElement>(null);
 
-      <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-8">
-        <Reveal>
-          <Ornament />
-          <h2 className="mt-8 text-balance text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[2.9rem]">
-            {title}
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-pretty text-[1.05rem] leading-relaxed text-white/60">{lede}</p>
-          <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Button href="/download" variant="gold" size="lg">
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
+      root.classList.add('is-in');
+      return;
+    }
+    root.classList.add('is-armed');
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          root.classList.add('is-in');
+          io.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -18% 0px' },
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section ref={rootRef} className="cb relative pane-ink px-5 py-20 sm:px-8 sm:py-28">
+      <div className="cb-panel mx-auto max-w-6xl">
+        <div className="cb-bg" aria-hidden="true">
+          <span className="cb-beam" />
+          <svg className="cb-rosette" viewBox="0 0 400 400">
+            {[0, 15, 30].map((r) => (
+              <g key={r} transform={`rotate(${r} 200 200)`}>
+                <rect x="80" y="80" width="240" height="240" />
+                <rect x="80" y="80" width="240" height="240" transform="rotate(45 200 200)" />
+              </g>
+            ))}
+            <circle cx="200" cy="200" r="70" />
+            <circle cx="200" cy="200" r="182" />
+          </svg>
+        </div>
+
+        <div className="cb-copy">
+          <p className="cb-kicker">
+            <i aria-hidden="true" />
+            Ready when you are
+          </p>
+          <h2 className="cb-title">{title}</h2>
+          <p className="cb-lede">{lede}</p>
+          <div className="cb-actions">
+            <Link href="/download" className="cb-primary">
               Download Deenomics
-            </Button>
-            <Button href="/features" variant="outline" size="lg">
+              <span aria-hidden="true">
+                <Arrow />
+              </span>
+            </Link>
+            <Link href="/features" className="cb-secondary">
               Explore the features
-            </Button>
+              <Arrow />
+            </Link>
           </div>
-        </Reveal>
+        </div>
+
+        <ol className="cb-steps">
+          <span className="cb-line" aria-hidden="true">
+            <i />
+          </span>
+          {steps.map((s, i) => (
+            <li key={s.title} style={{ '--i': i } as CSSProperties}>
+              <span className="cb-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <b>{s.title}</b>
+              <small>{s.note}</small>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
