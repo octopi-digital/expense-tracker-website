@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import { Button } from '@/components/Button';
+import Link from 'next/link';
 import { CtaBand } from '@/components/CtaBand';
-import { PageHero } from '@/components/PageHero';
+import { GuideHero, Moments } from '@/components/GuideBlocks';
 import { GeometricPattern } from '@/components/Pattern';
 import { Reveal } from '@/components/Reveal';
 import { Scripture } from '@/components/Scripture';
-import { SectionHeading } from '@/components/SectionHeading';
 
 export const metadata: Metadata = {
   title: 'Daily life with money',
@@ -96,32 +95,31 @@ const ribaHides = [
   'Buy-now-pay-later plans that add a financing charge',
 ];
 
+/** A small icon for each habit, in order. */
+const rhythmIcons = [
+  'M12 3v3m6.4-.4-2.1 2.1M21 12h-3M6 12H3m4.7-3.3L5.6 6.6M8 18a4 4 0 1 1 8 0M3 21h18',
+  'M5 4h11l3 3v13H5V4Zm4 6h7m-7 4h7',
+  'M12 4v16M5 8h14M7 8l-3 6a3 3 0 0 0 6 0L7 8Zm10 0-3 6a3 3 0 0 0 6 0l-3-6Z',
+  'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z',
+  'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4',
+];
+
 export default function GuidePage() {
   return (
     <>
-      <PageHero
-        eyebrow="The guide"
+      <GuideHero
+        habits={rhythm}
         title={
           <>
-            Living day to day with money you will be{' '}
-            <span className="text-gradient-gold">asked about</span>
+            Living day to day with money you will be <span className="text-gradient-gold">asked about</span>
           </>
         }
         lede="Most guidance on Islamic finance is written for scholars or for bankers. This is written for someone deciding, on an ordinary Tuesday, whether to make a purchase, what to do with the interest their bank just paid them, and whether they are giving enough."
-      >
-        <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <Button href="/download" variant="gold" size="lg">
-            Get the app
-          </Button>
-          <Button href="/zakat" variant="outline" size="lg">
-            The Zakat engine
-          </Button>
-        </div>
-      </PageHero>
+      />
 
       {/* ------------------------------------------------- The foundation */}
-      <section className="relative overflow-hidden pane-ink py-20 sm:py-24">
-        <GeometricPattern className="pointer-events-none absolute inset-0 h-full w-full" opacity={0.07} stroke="#FADB8A" />
+      <section className="relative overflow-hidden py-20 sm:py-24">
+        <GdBackdrop pattern />
         <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
           <Scripture
             arabic="وَٱلَّذِينَ إِذَآ أَنفَقُوا۟ لَمْ يُسْرِفُوا۟ وَلَمْ يَقْتُرُوا۟ وَكَانَ بَيْنَ ذَٰلِكَ قَوَامًا"
@@ -134,127 +132,101 @@ export default function GuidePage() {
       </section>
 
       {/* ---------------------------------------------------- Daily rhythm */}
-      <section className="overflow-hidden pane py-24 sm:py-28">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="A daily rhythm"
-            title="Five habits, in the order they happen"
-            lede="None of these are difficult. What makes them work is that they are daily, and that each one is small enough to survive a bad week."
-          />
+      <section className="gd-sec relative overflow-hidden">
+        <GdBackdrop />
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="gd-head">
+            <p className="gd-kicker">A daily rhythm</p>
+            <h2 className="gd-h">Five habits, in the order they happen</h2>
+            <p className="gd-lede">
+              None of these are difficult. What makes them work is that they are daily, and that each one is small enough to
+              survive a bad week.
+            </p>
+          </div>
 
-          <ol className="mt-14 space-y-4">
+          <ol className="gd-path">
+            <span className="gd-path-line" aria-hidden="true" />
             {rhythm.map((r, i) => (
-              <Reveal key={r.n} as="li" delay={i * 60} className="list-none">
-                <div className="glass glass-hover rounded-3xl p-6 sm:p-8">
-                  <div className="flex items-baseline gap-4">
-                    <span className="text-[1.5rem] font-extrabold leading-none tracking-tight text-gold-light/70 tabular-nums">
-                      {r.n}
-                    </span>
-                    <h3 className="text-pretty text-[1.2rem] font-extrabold leading-tight tracking-tight text-ink sm:text-[1.35rem]">
-                      {r.t}
-                    </h3>
-                  </div>
-                  <p className="mt-4 text-[1rem] leading-relaxed text-slate-body sm:pl-11">{r.d}</p>
+              <Reveal key={r.n} as="li" delay={i * 90}>
+                <span className="gd-path-node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={rhythmIcons[i]} />
+                  </svg>
+                </span>
+                <div className="gd-path-card">
+                  <small>{r.n}</small>
+                  <h3>{r.t}</h3>
+                  <p>{r.d}</p>
                 </div>
               </Reveal>
             ))}
           </ol>
 
-          <Reveal delay={120}>
-            <p className="mt-8 text-center text-[0.88rem] text-white/45">
-              “Reckon before you are reckoned” is attributed to ʿUmar ibn al-Khaṭṭāb (may Allah be
-              pleased with him), and is widely transmitted as a saying rather than a hadith of the
-              Prophet ﷺ.
-            </p>
-          </Reveal>
+          <p className="gd-note">
+            “Reckon before you are reckoned” is attributed to ʿUmar ibn al-Khaṭṭāb (may Allah be pleased with him), and is
+            widely transmitted as a saying rather than a hadith of the Prophet ﷺ.
+          </p>
         </div>
       </section>
 
       {/* ------------------------------------------- Everyday transactions */}
-      <section className="relative overflow-hidden pane-ink py-24 sm:py-28">
-        <GeometricPattern className="pointer-events-none absolute inset-0 h-full w-full" opacity={0.07} stroke="#FADB8A" />
-        <div className="relative mx-auto max-w-5xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="In practice"
-            title="Eight moments that come up every month"
-            lede="The principle on one side, what it actually asks of you on the other."
-          />
-
-          <div className="mt-14 space-y-4">
-            {situations.map((s, i) => (
-              <Reveal key={s.when} delay={i * 50}>
-                <div className="glass rounded-2xl p-6 sm:p-7">
-                  <div className="grid gap-5 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
-                    <div>
-                      <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-gold-light/75">
-                        When
-                      </p>
-                      <h3 className="mt-2 text-[1.08rem] font-extrabold leading-snug tracking-tight text-ink">
-                        {s.when}
-                      </h3>
-                      <p className="mt-3 text-[0.92rem] italic leading-relaxed text-white/60">
-                        {s.principle}
-                      </p>
-                    </div>
-                    <div className="lg:border-l lg:border-white/10 lg:pl-10">
-                      <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-green-bright/80">
-                        What to do
-                      </p>
-                      <p className="mt-2 text-[0.98rem] leading-relaxed text-slate-body">{s.step}</p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+      <section className="gd-sec relative overflow-hidden">
+        <GdBackdrop pattern />
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="gd-head">
+            <p className="gd-kicker">In practice</p>
+            <h2 className="gd-h">Eight moments that come up every month</h2>
+            <p className="gd-lede">The principle on one side, what it actually asks of you on the other.</p>
           </div>
+          <Moments items={situations} />
         </div>
       </section>
 
       {/* ---------------------------------------------------------- Riba */}
-      <section className="overflow-hidden pane py-24 sm:py-28">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="The one to watch"
-            title={
-              <>
-                Riba is rarely something you{' '}
-                <span className="text-gradient-gold">sign up for</span>
-              </>
-            }
-            lede="Very few people set out to deal in interest. It arrives attached to ordinary products, in amounts small enough to ignore, which is exactly why it needs looking for."
-          />
-
-          <Reveal delay={120} className="mt-12">
-            <div className="glass rounded-3xl p-7 sm:p-9">
-              <h3 className="text-[1.05rem] font-extrabold tracking-tight text-ink">
-                Where it commonly turns up
-              </h3>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {ribaHides.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-light/70" />
-                    <span className="text-[0.95rem] leading-relaxed text-slate-body">{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-7 border-t border-white/10 pt-6 text-[0.95rem] leading-relaxed text-slate-body">
-                Interest already received is generally not treated as yours to enjoy: the common
-                position is to give it away without seeking reward for the giving, keeping it out of
-                your own wealth and out of your Zakat base. Where you stand on a specific product —
-                a mortgage in a country with no Islamic alternative, say — is a question for a
+      <section className="gd-sec relative overflow-hidden">
+        <GdBackdrop gold />
+        <div className="gd-riba relative mx-auto max-w-7xl px-5 sm:px-8">
+          <div>
+            <p className="gd-kicker">The one to watch</p>
+            <h2 className="gd-h gd-left">
+              Riba is rarely something you <span className="text-gradient-gold">sign up for</span>
+            </h2>
+            <p className="gd-lede gd-left">
+              Very few people set out to deal in interest. It arrives attached to ordinary products, in amounts small enough to
+              ignore, which is exactly why it needs looking for.
+            </p>
+            <div className="gd-riba-note">
+              <span aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5m0 3h.01" />
+                </svg>
+              </span>
+              <p>
+                Interest already received is generally not treated as yours to enjoy: the common position is to give it away
+                without seeking reward for the giving, keeping it out of your own wealth and out of your Zakat base. Where you
+                stand on a specific product — a mortgage in a country with no Islamic alternative, say — is a question for a
                 qualified scholar, not for an app.
               </p>
             </div>
-          </Reveal>
+          </div>
+
+          <div className="gd-hides">
+            <p className="gd-hides-h">Where it commonly turns up</p>
+            <ul>
+              {ribaHides.map((item, i) => (
+                <Reveal key={item} as="li" delay={i * 60}>
+                  <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {item}
+                </Reveal>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
       {/* ------------------------------------------------- Riba scripture */}
-      <section className="relative overflow-hidden pane-ink py-20 sm:py-24">
-        <GeometricPattern className="pointer-events-none absolute inset-0 h-full w-full" opacity={0.07} stroke="#FADB8A" />
+      <section className="relative overflow-hidden py-20 sm:py-24">
+        <GdBackdrop pattern />
         <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
           <Scripture
             arabic="وَأَحَلَّ ٱللَّهُ ٱلْبَيْعَ وَحَرَّمَ ٱلرِّبَوٰا۟"
@@ -266,88 +238,83 @@ export default function GuidePage() {
       </section>
 
       {/* ------------------------------------------------- Zakat & Sadaqah */}
-      <section className="overflow-hidden pane-tint py-24 sm:py-28">
-        <div className="mx-auto max-w-5xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="Giving"
-            title="One is owed, the other is offered"
-            lede="They are often spoken of together and they are not the same thing. Confusing them is how people end up believing they have discharged an obligation with a donation."
-          />
+      <section className="gd-sec relative overflow-hidden">
+        <GdBackdrop />
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="gd-head">
+            <p className="gd-kicker">Giving</p>
+            <h2 className="gd-h">One is owed, the other is offered</h2>
+            <p className="gd-lede">
+              They are often spoken of together and they are not the same thing. Confusing them is how people end up believing
+              they have discharged an obligation with a donation.
+            </p>
+          </div>
 
-          <div className="mt-14 grid gap-5 lg:grid-cols-2">
-            <Reveal className="h-full">
-              <div className="glass glass-hover h-full rounded-3xl p-7 sm:p-8">
-                <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-gold-light/80">
-                  Obligatory
-                </p>
-                <h3 className="mt-3 text-[1.35rem] font-extrabold tracking-tight text-ink">Zakāh</h3>
-                <p className="mt-4 text-[0.98rem] leading-relaxed text-slate-body">
-                  Due on qualifying wealth that has stayed above the Nisab threshold for a full
-                  lunar year. The common rate on monetary wealth is 2.5%. It is calculated, not
-                  estimated, and it is a right the recipients hold over your wealth rather than a
-                  kindness from you.
-                </p>
-                <ul className="mt-5 space-y-2 text-[0.92rem] text-white/60">
-                  <li>· Assessed on assets, less immediate liabilities</li>
-                  <li>· Nisab is 85g of gold (some scholars use 612.36g of silver)</li>
-                  <li>· The year (Hawl) restarts if you fall below Nisab</li>
-                </ul>
-              </div>
+          <div className="gd-give">
+            <Reveal className="gd-give-card is-zakat">
+              <span className="gd-give-tag">Obligatory · owed</span>
+              <h3>Zakāh</h3>
+              <p>
+                Due on qualifying wealth that has stayed above the Nisab threshold for a full lunar year. The common rate on
+                monetary wealth is 2.5%. It is calculated, not estimated, and it is a right the recipients hold over your wealth
+                rather than a kindness from you.
+              </p>
+              <ul>
+                <li>Assessed on assets, less immediate liabilities</li>
+                <li>Nisab is 85g of gold (some scholars use 612.36g of silver)</li>
+                <li>The year (Hawl) restarts if you fall below Nisab</li>
+              </ul>
+              <span className="gd-give-big" aria-hidden="true">
+                2.5%
+              </span>
             </Reveal>
-
-            <Reveal delay={100} className="h-full">
-              <div className="glass glass-hover h-full rounded-3xl p-7 sm:p-8">
-                <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-green-bright/80">
-                  Voluntary
-                </p>
-                <h3 className="mt-3 text-[1.35rem] font-extrabold tracking-tight text-ink">
-                  Ṣadaqah
-                </h3>
-                <p className="mt-4 text-[0.98rem] leading-relaxed text-slate-body">
-                  Given freely, in any amount, at any time, and not restricted to money. It does not
-                  reduce what you owe in Zakat, and it is at its most useful as a habit — small,
-                  regular and unannounced — rather than as an annual gesture.
-                </p>
-                <ul className="mt-5 space-y-2 text-[0.92rem] text-white/60">
-                  <li>· No threshold and no fixed rate</li>
-                  <li>· Can be time, help or goods, not only cash</li>
-                  <li>· Best kept quiet and consistent</li>
-                </ul>
-              </div>
+            <span className="gd-vs" aria-hidden="true">
+              vs
+            </span>
+            <Reveal delay={100} className="gd-give-card is-sadaqah">
+              <span className="gd-give-tag">Voluntary · offered</span>
+              <h3>Ṣadaqah</h3>
+              <p>
+                Given freely, in any amount, at any time, and not restricted to money. It does not reduce what you owe in Zakat,
+                and it is at its most useful as a habit — small, regular and unannounced — rather than as an annual gesture.
+              </p>
+              <ul>
+                <li>No threshold and no fixed rate</li>
+                <li>Can be time, help or goods, not only cash</li>
+                <li>Best kept quiet and consistent</li>
+              </ul>
+              <span className="gd-give-big" aria-hidden="true">
+                ∞
+              </span>
             </Reveal>
           </div>
 
-          <Reveal delay={160}>
-            <p className="mt-10 text-center text-[0.95rem] text-slate-body">
-              Deenomics tracks both separately —{' '}
-              <a
-                href="/zakat"
-                className="font-bold text-green-bright underline decoration-green-bright/40 underline-offset-4 hover:decoration-green-bright"
-              >
-                see how the Zakat engine works
-              </a>
-              .
-            </p>
-          </Reveal>
+          <p className="gd-note">
+            Deenomics tracks both separately — <Link href="/zakat">see how the Zakat engine works</Link>.
+          </p>
         </div>
       </section>
 
       {/* ------------------------------------------------------ Disclaimer */}
-      <section className="relative overflow-hidden pane-ink py-20 sm:py-24">
+      <section className="relative overflow-hidden py-20 sm:py-24">
+        <GdBackdrop pattern />
         <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
           <Reveal>
-            <div className="glass rounded-3xl border-l-4 border-l-gold p-7 sm:p-8">
-              <h2 className="text-[1.05rem] font-extrabold tracking-tight text-ink">
-                This is general education, not a fatwa
-              </h2>
-              <p className="mt-4 text-[0.95rem] leading-relaxed text-slate-body">
-                Everything on this page describes mainstream, widely held positions in simple terms.
-                Schools of jurisprudence differ on real details — what counts as zakatable, how
-                certain contracts are treated, what to do where no Islamic alternative exists — and
-                your circumstances may turn on exactly those details. Deenomics does not issue
-                rulings. For a decision that binds you, ask a qualified scholar.
-              </p>
+            <div className="gd-fatwa">
+              <span className="gd-fatwa-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 6.5C10.3 5.2 7.9 4.5 4.5 4.5v13c3.4 0 5.8.7 7.5 2 1.7-1.3 4.1-2 7.5-2v-13c-3.4 0-5.8.7-7.5 2Zm0 0v13" />
+                </svg>
+              </span>
+              <div>
+                <h2>This is general education, not a fatwa</h2>
+                <p>
+                  Everything on this page describes mainstream, widely held positions in simple terms. Schools of jurisprudence
+                  differ on real details — what counts as zakatable, how certain contracts are treated, what to do where no
+                  Islamic alternative exists — and your circumstances may turn on exactly those details. Deenomics does not issue
+                  rulings. For a decision that binds you, ask a qualified scholar.
+                </p>
+              </div>
             </div>
           </Reveal>
         </div>
@@ -358,5 +325,16 @@ export default function GuidePage() {
         lede="All of this sits inside the app, next to the transaction you are looking at — so the ruling and the figure are never in two different places."
       />
     </>
+  );
+}
+
+/** The ground shared by this page's sections. */
+function GdBackdrop({ pattern, gold }: { pattern?: boolean; gold?: boolean }) {
+  return (
+    <div className={`gd-bg${gold ? ' is-gold' : ''}`} aria-hidden="true">
+      {pattern ? <GeometricPattern className="gd-bg-pattern" opacity={0.06} stroke="#FADB8A" /> : null}
+      <i className="g1" />
+      <i className="g2" />
+    </div>
   );
 }

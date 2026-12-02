@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Button } from '@/components/Button';
 import { CtaBand } from '@/components/CtaBand';
-import { PageHero } from '@/components/PageHero';
+import { Areas, BenefitsHero, Shifts } from '@/components/BenefitsBlocks';
 import { GeometricPattern } from '@/components/Pattern';
 import { HomeScreen, PhoneFrame } from '@/components/PhoneMockup';
 import { Reveal } from '@/components/Reveal';
-import { SectionHeading } from '@/components/SectionHeading';
 
 export const metadata: Metadata = {
   title: 'Benefits',
@@ -140,149 +138,72 @@ const limits = [
 export default function BenefitsPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Benefits"
+      <BenefitsHero
         title={
           <>
             What actually <span className="text-gradient-gold">changes</span> once it is running
           </>
         }
         lede="Not a list of features — a list of differences. Everything below is something you should be able to notice within a month, or it has not earned its place on your phone."
-      >
-        <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <Button href="/download" variant="gold" size="lg">
-            Download free
-          </Button>
-          <Button href="/why" variant="outline" size="lg">
-            Why this and not something else
-          </Button>
-        </div>
-      </PageHero>
+      />
 
       {/* ------------------------------------------------- Before / after */}
-      <section className="overflow-hidden pane py-24 sm:py-28">
-        <div className="mx-auto max-w-5xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="The difference"
-            title="Six things that stop being true"
-            lede="Measured against how most people manage money today — not against another app."
-          />
-
-          <div className="mt-14 space-y-4">
-            {shifts.map((s, i) => (
-              <Reveal key={s.before} delay={i * 55}>
-                <div className="glass rounded-2xl p-6 sm:p-7">
-                  <div className="grid gap-5 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8">
-                    <div>
-                      <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-white/40">
-                        Now
-                      </p>
-                      <p className="mt-2 text-[0.98rem] leading-relaxed text-white/55">{s.before}</p>
-                    </div>
-
-                    <span
-                      aria-hidden="true"
-                      className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-green-bright/15 text-green-bright ring-1 ring-inset ring-green-bright/30 lg:grid"
-                    >
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12h13m-5-6 6 6-6 6" />
-                      </svg>
-                    </span>
-
-                    <div className="lg:border-l lg:border-white/10 lg:pl-8">
-                      <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-green-bright/80">
-                        After
-                      </p>
-                      <p className="mt-2 text-[1rem] font-semibold leading-relaxed text-ink">
-                        {s.after}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+      <section className="bn-sec relative overflow-hidden">
+        <BnBackdrop />
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="bn-head">
+            <p className="bn-kicker">The difference</p>
+            <h2 className="bn-h">Six things that stop being true</h2>
+            <p className="bn-lede">Measured against how most people manage money today — not against another app.</p>
           </div>
+          <Shifts items={shifts} />
         </div>
       </section>
 
       {/* --------------------------------------------------- Four areas */}
-      <section className="relative overflow-hidden pane-ink py-24 sm:py-28">
-        <GeometricPattern className="pointer-events-none absolute inset-0 h-full w-full" opacity={0.07} stroke="#FADB8A" />
+      <section className="bn-sec relative overflow-hidden">
+        <BnBackdrop pattern />
         <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="Where you feel it"
-            title="Four things it gives you back"
-          />
-
-          <div className="mt-14 grid gap-5 lg:grid-cols-2">
-            {areas.map((a, i) => (
-              <Reveal key={a.k} delay={i * 90} className="h-full">
-                <div className="glass glass-hover h-full rounded-3xl p-7 sm:p-8">
-                  <div className="flex items-center gap-3.5">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gold/20 text-gold-light ring-1 ring-inset ring-gold/35">
-                      <svg viewBox="0 0 24 24" className="h-[1.3rem] w-[1.3rem]" fill="currentColor">
-                        <path d={a.i} />
-                      </svg>
-                    </span>
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-gold-light/80">
-                      {a.k}
-                    </p>
-                  </div>
-                  <h3 className="mt-5 text-[1.3rem] font-extrabold leading-tight tracking-tight text-ink">
-                    {a.t}
-                  </h3>
-                  <ul className="mt-5 space-y-3">
-                    {a.points.map((pt) => (
-                      <li key={pt} className="flex gap-3">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-green-bright/70" />
-                        <span className="text-[0.95rem] leading-relaxed text-slate-body">{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
+          <div className="bn-head">
+            <p className="bn-kicker">Where you feel it</p>
+            <h2 className="bn-h">Four things it gives you back</h2>
           </div>
+          <Areas items={areas} />
         </div>
       </section>
 
       {/* ------------------------------------------------- The first month */}
-      <section className="overflow-hidden pane py-24 sm:py-28">
-        <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2">
+      <section className="bn-sec relative overflow-hidden">
+        <BnBackdrop gold />
+        <div className="bn-month relative mx-auto max-w-7xl px-5 sm:px-8">
           <div>
-            <SectionHeading
-              align="left"
-              tone="light"
-              eyebrow="The first month"
-              title={
-                <>
-                  It gets useful{' '}
-                  <span className="text-gradient-gold">before</span> it gets complete
-                </>
-              }
-              lede="You do not have to log a year of history first. The picture builds as your money moves, and it is worth looking at from the first week."
-            />
+            <p className="bn-kicker">The first month</p>
+            <h2 className="bn-h bn-left">
+              It gets useful <span className="text-gradient-gold">before</span> it gets complete
+            </h2>
+            <p className="bn-lede bn-left">
+              You do not have to log a year of history first. The picture builds as your money moves, and it is worth looking
+              at from the first week.
+            </p>
 
-            <ol className="mt-10 space-y-7">
+            <ol className="bn-time">
               {timeline.map((t, i) => (
-                <Reveal key={t.when} as="li" delay={i * 90} className="list-none">
-                  <div className="border-l-2 border-white/12 pl-6">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.2em] text-green-bright/80">
-                      {t.when}
-                    </p>
-                    <h3 className="mt-2 text-[1.08rem] font-extrabold tracking-tight text-ink">
-                      {t.t}
-                    </h3>
-                    <p className="mt-2 text-[0.95rem] leading-relaxed text-slate-body">{t.d}</p>
+                <Reveal key={t.when} as="li" delay={i * 90}>
+                  <span className="bn-node" aria-hidden="true">
+                    <i />
+                  </span>
+                  <div>
+                    <small>{t.when}</small>
+                    <h3>{t.t}</h3>
+                    <p>{t.d}</p>
                   </div>
                 </Reveal>
               ))}
             </ol>
           </div>
 
-          <Reveal delay={140} className="flex justify-center lg:justify-end">
+          <Reveal delay={140} className="bn-phone">
+            <span className="bn-ring" aria-hidden="true" />
             <PhoneFrame>
               <HomeScreen />
             </PhoneFrame>
@@ -291,38 +212,42 @@ export default function BenefitsPage() {
       </section>
 
       {/* ------------------------------------------------------- The limits */}
-      <section className="overflow-hidden pane-tint py-24 sm:py-28">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <SectionHeading
-            tone="light"
-            eyebrow="The other side"
-            title="Five things it will not do for you"
-            lede="A page of benefits that nobody believes is worth nothing. These are the real limits, so you can decide with them in view."
-          />
+      <section className="bn-sec relative overflow-hidden">
+        <BnBackdrop rules />
+        <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="bn-head">
+            <p className="bn-kicker">The other side</p>
+            <h2 className="bn-h">Five things it will not do for you</h2>
+            <p className="bn-lede">
+              A page of benefits that nobody believes is worth nothing. These are the real limits, so you can decide with them
+              in view.
+            </p>
+          </div>
 
-          <div className="mt-14 space-y-4">
+          <ul className="bn-limits">
             {limits.map((l, i) => (
-              <Reveal key={l.t} delay={i * 60}>
-                <div className="glass rounded-2xl p-6 sm:p-7">
-                  <h3 className="text-[1.05rem] font-extrabold tracking-tight text-ink">{l.t}</h3>
-                  <p className="mt-2.5 text-[0.95rem] leading-relaxed text-slate-body">{l.d}</p>
+              <Reveal key={l.t} as="li" delay={(i % 3) * 70}>
+                <span className="bn-x" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                    <path d="M7 7l10 10M17 7 7 17" />
+                  </svg>
+                </span>
+                <div>
+                  <h3>{l.t}</h3>
+                  <p>{l.d}</p>
                 </div>
               </Reveal>
             ))}
-          </div>
-
-          <Reveal delay={140}>
-            <p className="mt-10 text-center text-[0.95rem] text-slate-body">
-              If you want the case against the alternatives rather than the list of gains,{' '}
-              <Link
-                href="/why"
-                className="font-bold text-green-bright underline decoration-green-bright/40 underline-offset-4 hover:decoration-green-bright"
-              >
-                read why Deenomics exists
+            <li className="bn-limits-link">
+              <p>If you want the case against the alternatives rather than the list of gains,</p>
+              <Link href="/why">
+                Read why Deenomics exists
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h13m-5-6 6 6-6 6" />
+                </svg>
               </Link>
-              .
-            </p>
-          </Reveal>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -331,5 +256,18 @@ export default function BenefitsPage() {
         lede="Free to download and free to keep using. Set the baseline, let a week run, and see whether the picture it gives you is one you did not have before."
       />
     </>
+  );
+}
+
+/** The ground shared by this page's sections: deep green with soft lights,
+    plus optional ledger rules, a gold warmth, or the star pattern. */
+function BnBackdrop({ pattern, rules, gold }: { pattern?: boolean; rules?: boolean; gold?: boolean }) {
+  return (
+    <div className={`bn-bg${gold ? ' is-gold' : ''}`} aria-hidden="true">
+      {pattern ? <GeometricPattern className="bn-bg-pattern" opacity={0.06} stroke="#FADB8A" /> : null}
+      {rules ? <span className="bn-bg-rules" /> : null}
+      <i className="g1" />
+      <i className="g2" />
+    </div>
   );
 }
