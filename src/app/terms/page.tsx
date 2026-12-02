@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LegalNote, Prose } from '@/components/Legal';
-import { PageHero } from '@/components/PageHero';
+import { LegalCallout, LegalDoc } from '@/components/LegalDoc';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -12,18 +11,29 @@ export const metadata: Metadata = {
 
 const UPDATED = '7 September 2026';
 
+const points = [
+  { label: 'Guidance, not advice', text: 'Not a financial adviser, and no religious rulings.', href: '#not-advice' },
+  { label: 'No bank login', text: 'It never connects to your bank or asks for credentials.', href: '#capture' },
+  { label: 'Cancel any time', text: 'Premium stays until the period you paid for ends.', href: '#subscriptions' },
+  { label: 'Your content is yours', text: 'We do not sell it or use it for advertising.', href: '#your-content' },
+];
+
+const related = [
+  { href: '/privacy', label: 'Privacy Policy', note: 'What we collect and why' },
+  { href: '/data-deletion', label: 'Delete your data', note: 'How to erase your account' },
+  { href: '/support', label: 'Support', note: 'Talk to a person' },
+];
+
 export default function TermsPage() {
   return (
-    <>
-      <PageHero
-        eyebrow="Legal"
-        title="Terms of Service"
-        lede={`The agreement between you and ${site.name}. Last updated ${UPDATED}.`}
-      />
-
-      <section className="overflow-hidden pane py-20 sm:py-24">
-        <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <Prose>
+    <LegalDoc
+      eyebrow="Legal"
+      title="Terms of Service"
+      lede={`The agreement between you and ${site.name}. Last updated ${UPDATED}.`}
+      updated={UPDATED}
+      points={points}
+      related={related}
+    >
             <p>
               These terms govern your use of the {site.name} mobile application and this website
               (together, the “Service”). By creating an account or using the Service you agree to
@@ -159,15 +169,12 @@ export default function TermsPage() {
               Questions about these terms: <a href={`mailto:${site.email}`}>{site.email}</a>.
             </p>
 
-            <LegalNote>
+            <LegalCallout title="Note for the publisher">
               These terms are drafted around how the product actually works, but they are not a
               substitute for legal advice. Before publishing, insert your registered company name and
               jurisdiction in sections 8 and 13, and have a lawyer review the liability clauses for
               the markets you operate in.
-            </LegalNote>
-          </Prose>
-        </div>
-      </section>
-    </>
+            </LegalCallout>
+    </LegalDoc>
   );
 }

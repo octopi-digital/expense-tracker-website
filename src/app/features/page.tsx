@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import { CtaBand } from '@/components/CtaBand';
-import { FeatureIndex } from '@/components/FeatureIndex';
-import { PageHero } from '@/components/PageHero';
-import { AiScreen, HomeScreen, InboxScreen, PhoneFrame, ZakatScreen } from '@/components/PhoneMockup';
-import { Reveal } from '@/components/Reveal';
-import { Eyebrow } from '@/components/SectionHeading';
-import { features } from '@/lib/site';
+import { CaptureDive } from '@/components/deepdive/CaptureDive';
+import { CoachDive } from '@/components/deepdive/CoachDive';
+import { GoalsDive } from '@/components/deepdive/GoalsDive';
+import { GuideDive } from '@/components/deepdive/GuideDive';
+import { WealthDive } from '@/components/deepdive/WealthDive';
+import { ZakatDive } from '@/components/deepdive/ZakatDive';
+import { accents } from '@/components/FeatureIndex';
+import { FeatureShowcase } from '@/components/FeatureShowcase';
+import { MoreInApp } from '@/components/MoreInApp';
+import { FeaturesHero } from '@/components/FeaturesHero';
+import { appCapabilities, features } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Features',
@@ -13,103 +18,45 @@ export const metadata: Metadata = {
     'Automatic transaction capture, a Zakat engine, an AI coach that knows your numbers, goals from Hajj to your first home, and the Islamic finance guide — everything Deenomics does, in detail.',
 };
 
-/** Each deep-dive section is paired with the screen it best illustrates. */
-const screenFor: Record<string, React.ReactNode> = {
-  capture: <InboxScreen />,
-  zakat: <ZakatScreen />,
-  'ai-coach': <AiScreen />,
-  goals: <HomeScreen />,
-  wealth: <HomeScreen />,
-  guide: <AiScreen />,
+/** Each pillar's interactive deep dive, keyed by its slug in `features`. */
+const DIVES: Record<string, (p: { accent: string; dark: boolean }) => React.ReactNode> = {
+  capture: CaptureDive,
+  zakat: ZakatDive,
+  'ai-coach': CoachDive,
+  goals: GoalsDive,
+  wealth: WealthDive,
+  guide: GuideDive,
 };
 
 export default function FeaturesPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Features"
+      <FeaturesHero
+        features={features}
+        extra={appCapabilities.length}
         title={
           <>
-            Every part of your money,{' '}
-            <span className="text-gradient-gold">accounted for</span>
+            Every part of your money, <span className="text-gradient-gold">accounted for</span>
           </>
         }
         lede="Six pillars, one app. Tracking that runs itself, obligations that calculate themselves, and guidance you can actually ask questions of."
       />
 
-      <section className="overflow-hidden pane-tint py-20 sm:py-24">
+      <section className="relative overflow-hidden pane-tint py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <FeatureIndex withIntro={false} />
+          <FeatureShowcase withIntro={false} detailLinks />
         </div>
       </section>
 
+      {/* The six deep dives — interactive, one per screen. Light and dark
+          panes alternate as before; ids match the showcase's detail links. */}
       {features.map((feature, i) => {
-        const flipped = i % 2 === 1;
-        const dark = i % 2 === 1;
-        return (
-          <section
-            key={feature.slug}
-            id={feature.slug}
-            className={`scroll-mt-24 overflow-hidden py-24 sm:py-28 ${
-              dark ? 'pane-ink' : 'pane'
-            }`}
-          >
-            <div
-              className={`mx-auto grid max-w-7xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-2 ${
-                flipped ? '' : ''
-              }`}
-            >
-              <div className={flipped ? 'lg:order-2' : ''}>
-                <Reveal>
-                  <Eyebrow tone={dark ? 'light' : 'dark'}>{feature.eyebrow}</Eyebrow>
-                  <h2
-                    className={`mt-5 text-balance text-3xl font-extrabold leading-[1.14] tracking-tight sm:text-4xl ${
-                      dark ? 'text-white' : 'text-ink'
-                    }`}
-                  >
-                    {feature.title}
-                  </h2>
-                  <p
-                    className={`mt-5 text-pretty text-[1.05rem] leading-relaxed ${
-                      dark ? 'text-white/60' : 'text-slate-body'
-                    }`}
-                  >
-                    {feature.detail}
-                  </p>
-                </Reveal>
-
-                <Reveal delay={120}>
-                  <ul className="mt-8 space-y-4">
-                    {feature.points.map((point) => (
-                      <li key={point} className="flex gap-3.5">
-                        <span
-                          className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full ${
-                            dark ? 'bg-gold/20 text-gold-light' : 'bg-green-tint text-green-bright'
-                          }`}
-                        >
-                          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M4 12.5 9.5 18 20 6.5" />
-                          </svg>
-                        </span>
-                        <span className={`text-[0.98rem] leading-relaxed ${dark ? 'text-white/80' : 'text-ink/85'}`}>
-                          {point}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
-              </div>
-
-              <Reveal
-                delay={100}
-                className={`flex justify-center ${flipped ? 'lg:order-1 lg:justify-start' : 'lg:justify-end'}`}
-              >
-                <PhoneFrame glow={dark}>{screenFor[feature.slug]}</PhoneFrame>
-              </Reveal>
-            </div>
-          </section>
-        );
+        const Dive = DIVES[feature.slug];
+        return Dive ? <Dive key={feature.slug} accent={accents[feature.accent].hex} dark={i % 2 === 1} /> : null;
       })}
+
+      {/* ------------------------------------------ More in the app */}
+      <MoreInApp items={appCapabilities} />
 
       <CtaBand
         title="See it working on your own numbers"

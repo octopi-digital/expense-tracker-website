@@ -1,46 +1,63 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { Faq } from '@/lib/site';
 
+/**
+ * Questions and answers as a quiet list. Every question starts closed and
+ * one opens at a time; the open one gets a green rule down its left edge.
+ * Each row has the question number, the topic as a small label and a ring
+ * toggle whose plus turns into a cross. An answer opens under a hairline,
+ * led by its first sentence as the "short answer".
+ */
+
+/** The first sentence, and the rest. */
+function splitAnswer(a: string): [string, string] {
+  const m = a.match(/^(.+?[.!?])\s+(.+)$/s);
+  return m ? [m[1], m[2]] : [a, ''];
+}
+
 export function FaqAccordion({ items }: { items: Faq[] }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
+  const uid = useId();
 
   return (
-    <div className="glass glass-divide overflow-hidden rounded-3xl">
+    <div className="fq">
       {items.map((item, i) => {
         const isOpen = open === i;
+        const [lead, rest] = splitAnswer(item.a);
+        const qid = `${uid}-q${i}`;
+        const pid = `${uid}-a${i}`;
         return (
-          <div key={item.q}>
+          <div key={item.q} className={`fq-item${isOpen ? ' is-open' : ''}`}>
             <h3>
               <button
+                id={qid}
                 type="button"
+                className="fq-q"
                 onClick={() => setOpen(isOpen ? null : i)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-white/[0.06] sm:px-8"
+                aria-controls={pid}
               >
-                <span className="text-[1.02rem] font-bold text-ink">{item.q}</span>
-                <span
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-all duration-300 ${
-                    isOpen
-                      ? 'rotate-45 bg-emerald-brand text-white shadow-[0_6px_16px_-6px_rgba(16,108,49,0.8)]'
-                      : 'glass-btn glass-btn-light text-slate-body'
-                  }`}
-                >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
+                <span className="fq-idx" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="fq-head">
+                  {item.topic ? <span className="fq-topic">{item.topic}</span> : null}
+                  <span className="fq-text">{item.q}</span>
+                </span>
+                <span className="fq-ico" aria-hidden="true">
+                  <i className="h" />
+                  <i className="v" />
                 </span>
               </button>
             </h3>
-            <div
-              className="grid transition-all duration-400 ease-out"
-              style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
-            >
-              <div className="overflow-hidden">
-                <p className="px-6 pb-6 pr-16 text-[0.98rem] leading-relaxed text-slate-body sm:px-8 sm:pr-20">
-                  {item.a}
-                </p>
+            <div id={pid} role="region" aria-labelledby={qid} className="fq-panel" inert={!isOpen}>
+              <div>
+                <div className="fq-a">
+                  <p className="fq-lead">{lead}</p>
+                  {rest ? <p className="fq-rest">{rest}</p> : null}
+                </div>
               </div>
             </div>
           </div>

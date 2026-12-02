@@ -1,233 +1,308 @@
 'use client';
 
-import { useState } from 'react';
-import { Button } from '@/components/Button';
-import { Reveal } from '@/components/Reveal';
+import Link from 'next/link';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import {
   billing,
-  extraPlans,
-  plans,
   taka,
   yearlySavingsPct,
   type BillingCycle,
+  type PlanFacts,
+  type SubscriptionPlan,
 } from '@/lib/site';
 
+/**
+ * The plan cards, and a plan finder beside them.
+ *
+ *  - A sliding billing switch; changing it rolls each price digit to its new
+ *    value and draws a line through what twelve monthly payments would cost.
+ *  - Free is a quiet glass card; Premium is deep emerald with a gold rim.
+ *    A soft light follows the pointer across whichever card it is over.
+ *  - The finder (when the plan limits are passed in): say how many AI
+ *    messages and goals you need, and whether you want export and advanced
+ *    analytics. It works out which plan covers that from the real limits,
+ *    says why, and marks that card "Fits you".
+ *
+ * <PricingBackdrop /> is the section background used behind them.
+ */
+
 const cycles: BillingCycle[] = ['monthly', 'yearly'];
+const DIGITS = '0123456789'.split('');
+const AI_MAX = 60;
+const GOALS_MAX = 12;
 
-/** The best saving on offer, so the toggle badge can never overstate it. */
-const bestSaving = Math.max(
-  0,
-  ...plans.map((p) => yearlySavingsPct(p.amounts) ?? 0),
-);
-
-function Check({ featured }: { featured: boolean }) {
+/** The section's background: deep green, soft lights, a fine column grid and
+    faint concentric arcs behind the cards. Place it first in a `relative
+    overflow-hidden` section. */
+export function PricingBackdrop() {
   return (
-    <span
-      className={`btn-gloss mt-0.5 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full ${
-        featured
-          ? 'bg-gold/25 text-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'
-          : 'bg-green-bright/20 text-green-bright shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-      }`}
-      style={{ height: '1.15rem', width: '1.15rem' }}
-    >
-      <svg viewBox="0 0 24 24" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 12.5 9.5 18 20 6.5" />
+    <div className="pz-bg" aria-hidden="true">
+      <i className="g1" />
+      <i className="g2" />
+      <span className="pz-cols" />
+      <svg className="pz-arcs" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax meet">
+        {[460, 380, 300, 220].map((r) => (
+          <path key={r} d={`M${500 - r} 500A${r} ${r} 0 0 1 ${500 + r} 500`} />
+        ))}
       </svg>
-    </span>
-  );
-}
-
-function CycleToggle({
-  cycle,
-  onChange,
-}: {
-  cycle: BillingCycle;
-  onChange: (c: BillingCycle) => void;
-}) {
-  return (
-    <div className="flex justify-center">
-      <div
-        role="radiogroup"
-        aria-label="Billing period"
-        className="glass inline-flex items-center gap-1 rounded-full p-1.5"
-      >
-        {cycles.map((c) => {
-          const active = c === cycle;
-          return (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange(c)}
-              className={`relative rounded-full px-5 py-2.5 text-[0.95rem] font-bold transition-all duration-300 ${
-                active
-                  ? 'bg-emerald-brand text-white shadow-[0_8px_20px_-8px_rgba(16,108,49,0.8)]'
-                  : 'text-slate-body hover:bg-white/10 hover:text-ink'
-              }`}
-            >
-              {billing.cycles[c].label}
-              {c === 'yearly' && bestSaving > 0 ? (
-                <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-[0.68rem] font-extrabold ${
-                    active ? 'bg-gold text-emerald-ink' : 'bg-[rgba(215,162,37,0.15)] text-gold-light'
-                  }`}
-                >
-                  save up to {bestSaving}%
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
 
-export function PricingCards({
-  showToggle = true,
-  showExtras = true,
-}: {
-  showToggle?: boolean;
-  showExtras?: boolean;
-}) {
-  const [cycle, setCycle] = useState<BillingCycle>('yearly');
-
+/** A price whose digits roll to new values. Keys count from the right, so the
+    units digit stays the units digit when the number grows. */
+function RollingPrice({ value }: { value: string }) {
+  const chars = value.split('');
   return (
-    <div>
-      {showToggle ? <CycleToggle cycle={cycle} onChange={setCycle} /> : null}
-
-      <div className={`grid gap-5 sm:grid-cols-2 xl:grid-cols-4 ${showToggle ? 'mt-12' : ''}`}>
-        {plans.map((plan, i) => {
-          const amount = plan.amounts[cycle];
-          const free = amount === 0;
-          const saving = yearlySavingsPct(plan.amounts);
-
-          // The line under the price: what a yearly plan works out at per
-          // month, or what switching to yearly would save.
-          const footnote = free
-            ? null
-            : cycle === 'yearly'
-              ? `About ${taka(Math.round(amount / 12))} a month${saving ? `, saving ${saving}%` : ''}`
-              : saving
-                ? `Switch to yearly and save ${saving}%`
-                : null;
-
+    <>
+      <span className="sr-only">{value}</span>
+      <span className="pz-roll" aria-hidden="true">
+        {chars.map((ch, i) => {
+          const pos = chars.length - i;
+          if (!/\d/.test(ch)) {
+            return (
+              <span key={`c${pos}${ch}`} className="pz-ch">
+                {ch}
+              </span>
+            );
+          }
           return (
-            <Reveal key={plan.id} delay={i * 90} className="h-full">
-              <div
-                className={`relative flex h-full flex-col rounded-3xl p-6 ${
-                  plan.featured
-                    ? 'glass-emerald glass-hover text-white'
-                    : 'glass glass-hover'
-                }`}
-              >
-                {plan.badge ? (
-                  <span className="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-gold-light to-gold px-3 py-1 text-[0.62rem] font-extrabold uppercase tracking-widest text-emerald-ink">
-                    {plan.badge}
-                  </span>
-                ) : null}
-
-                <h3 className={`text-[1.02rem] font-bold ${plan.featured ? 'text-gold-light' : 'text-green-bright'}`}>
-                  {plan.name}
-                </h3>
-
-                <p className={`mt-3 flex flex-wrap items-baseline gap-x-1.5 ${plan.featured ? 'text-white' : 'text-ink'}`}>
-                  <span className="text-[2rem] font-extrabold leading-none tracking-tight">
-                    {taka(amount)}
-                  </span>
-                  <span className={`text-[0.82rem] font-medium ${plan.featured ? 'text-white/50' : 'text-slate-body'}`}>
-                    {free ? 'forever' : cycle === 'yearly' ? 'per year' : 'per month'}
-                  </span>
-                </p>
-
-                {/* Height is reserved either way, so switching billing period
-                    never knocks the four cards out of alignment. */}
-                <p
-                  className={`mt-2 min-h-[2.2rem] text-[0.78rem] font-semibold leading-snug ${
-                    plan.featured ? 'text-gold-light/80' : 'text-slate-body'
-                  }`}
-                >
-                  {footnote ?? ''}
-                </p>
-
-                <p className={`text-[0.86rem] leading-relaxed ${plan.featured ? 'text-white/60' : 'text-slate-body'}`}>
-                  {plan.summary}
-                </p>
-
-                <ul className="mt-5 flex-1 space-y-2.5">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2.5">
-                      <Check featured={plan.featured} />
-                      <span className={`text-[0.85rem] leading-snug ${plan.featured ? 'text-white/85' : 'text-ink/85'}`}>
-                        {f}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Button
-                  href="/download"
-                  variant={plan.featured ? 'gold' : 'primary'}
-                  size="md"
-                  className="mt-6 w-full"
-                >
-                  {plan.cta}
-                </Button>
-              </div>
-            </Reveal>
+            <span key={`d${pos}`} className="pz-dg" style={{ '--d': Number(ch), '--p': pos } as CSSProperties}>
+              <span>
+                {DIGITS.map((d) => (
+                  <span key={d}>{d}</span>
+                ))}
+              </span>
+            </span>
           );
         })}
-      </div>
+      </span>
+    </>
+  );
+}
 
-      <p className="mt-8 text-center text-[0.85rem] text-slate-body">
-        Prices shown in {billing.currency}. You are charged in your local currency at your app
-        store&apos;s rate, and can move between plans at any time.
-      </p>
+function Tick() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 12.5 9.5 18 20 6.5" />
+    </svg>
+  );
+}
 
-      {showExtras ? (
-        <div className="mt-14">
-          <h3 className="text-center text-[0.72rem] font-bold uppercase tracking-[0.2em] text-slate-body">
-            Also available
-          </h3>
-          <div className="mt-6 grid gap-5 lg:grid-cols-2">
-            {extraPlans.map((plan, i) => (
-              <Reveal key={plan.id} delay={i * 100} className="h-full">
-                <div className="glass glass-hover flex h-full flex-col gap-6 rounded-3xl p-7 sm:flex-row sm:items-start">
-                  <div className="sm:w-[46%] sm:shrink-0">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-widest text-gold-light">
-                      {plan.kicker}
-                    </p>
-                    <h4 className="mt-2 text-[1.3rem] font-extrabold tracking-tight text-ink">{plan.name}</h4>
-                    <p className="mt-3 flex items-baseline gap-1.5">
-                      <span className="text-[1.85rem] font-extrabold leading-none tracking-tight text-ink">
-                        {plan.price}
-                      </span>
-                      <span className="text-[0.82rem] font-medium text-slate-body">{plan.cadence}</span>
-                    </p>
-                    <p className="mt-1.5 text-[0.78rem] font-semibold text-slate-body">{plan.footnote}</p>
-                    <p className="mt-3 text-[0.88rem] leading-relaxed text-slate-body">{plan.summary}</p>
-                  </div>
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="pz-switch">
+      <span>{label}</span>
+      <i aria-hidden="true" />
+    </button>
+  );
+}
 
-                  <div className="flex flex-1 flex-col">
-                    <ul className="flex-1 space-y-2.5">
-                      {plan.features.map((f) => (
-                        <li key={f} className="flex gap-2.5">
-                          <Check featured={false} />
-                          <span className="text-[0.85rem] leading-snug text-ink/85">{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <Button href={plan.href} variant="primary" size="sm" className="mt-5 w-full sm:w-auto sm:self-start">
-                      {plan.cta}
-                    </Button>
-                  </div>
-                </div>
-              </Reveal>
+/** A light that follows the pointer over a card. */
+const spot = (e: PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+};
+
+/** `plans` come from the page (built from live or fallback plan numbers — see lib/plans.ts). */
+export function PricingCards({
+  plans,
+  facts,
+  showToggle = true,
+}: {
+  plans: SubscriptionPlan[];
+  /** The plan limits; when given, the plan finder is shown. */
+  facts?: PlanFacts;
+  showToggle?: boolean;
+}) {
+  const bestSaving = Math.max(0, ...plans.map((p) => yearlySavingsPct(p.amounts) ?? 0));
+  const [cycle, setCycle] = useState<BillingCycle>('yearly');
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // ---- the finder
+  const [ai, setAi] = useState(4);
+  const [goals, setGoals] = useState(2);
+  const [wantExport, setWantExport] = useState(false);
+  const [wantAnalytics, setWantAnalytics] = useState(false);
+  const free = facts?.limits.free;
+  const reasons: string[] = [];
+  if (facts && free) {
+    if (free.aiMessagesPerMonth !== null && ai > free.aiMessagesPerMonth)
+      reasons.push(`more than ${free.aiMessagesPerMonth} AI messages a month`);
+    if (free.maxGoals !== null && goals > free.maxGoals) reasons.push(`more than ${free.maxGoals} goals`);
+    if (wantExport && !facts.gates.free.export) reasons.push('data export');
+    if (wantAnalytics && !facts.gates.free.advancedAnalytics) reasons.push('advanced analytics');
+  }
+  const pick = facts ? (reasons.length ? 'premium' : 'free') : null;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
+      root.classList.add('is-in');
+      return;
+    }
+    root.classList.add('is-armed');
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          root.classList.add('is-in');
+          io.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -15% 0px' },
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={rootRef} className={`pz${facts ? ' has-finder' : ''}`}>
+      {showToggle ? (
+        <div className="pz-cycle-row">
+          <div role="radiogroup" aria-label="Billing period" className="pz-cycle" data-cycle={cycle}>
+            <span className="pz-thumb" aria-hidden="true" />
+            {cycles.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={c === cycle} onClick={() => setCycle(c)}>
+                {billing.cycles[c].label}
+                {c === 'yearly' && bestSaving > 0 ? <small>−{bestSaving}%</small> : null}
+              </button>
             ))}
           </div>
         </div>
       ) : null}
+
+      <div className="pz-grid">
+        {plans.map((plan, i) => {
+          const amount = plan.amounts[cycle];
+          const isFree = amount === 0;
+          const saving = yearlySavingsPct(plan.amounts);
+          const twelve = plan.amounts.monthly * 12;
+          const isPick = pick === plan.id;
+          return (
+            <article
+              key={plan.id}
+              onPointerMove={spot}
+              className={`pz-card ${plan.featured ? 'is-premium' : 'is-free'}${isPick ? ' is-pick' : ''}`}
+              style={{ '--i': i } as CSSProperties}
+            >
+              <span className="pz-spot" aria-hidden="true" />
+              {isPick ? <span className="pz-fit">Fits you</span> : plan.featured ? <span className="pz-tab">{plan.badge ?? 'Everything unlocked'}</span> : null}
+
+              <header className="pz-head">
+                <span className="pz-ico" aria-hidden="true">
+                  {plan.featured ? (
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 8.5 7.5 12 12 5l4.5 7L21 8.5 19 18H5L3 8.5Z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20v-8m0 0c0-4 3-7 7-7 0 4-3 7-7 7Zm0 0C12 8.7 9.3 6 6 6c0 3.3 2.7 6 6 6Z" />
+                    </svg>
+                  )}
+                </span>
+                <span>
+                  <h3>{plan.name}</h3>
+                  <p>{plan.summary}</p>
+                </span>
+              </header>
+
+              <div className="pz-price">
+                <span className="pz-amount">{isFree ? taka(0) : <RollingPrice value={taka(amount)} />}</span>
+                <span className="pz-per" key={isFree ? 'f' : cycle}>
+                  {isFree ? 'forever' : cycle === 'yearly' ? '/ year' : '/ month'}
+                </span>
+              </div>
+              <p className="pz-note">
+                {isFree ? (
+                  'Everything you need to start.'
+                ) : cycle === 'yearly' ? (
+                  <>
+                    {saving ? <s className="pz-was">{taka(twelve)}</s> : null}
+                    <span>About {taka(Math.round(amount / 12))} a month</span>
+                  </>
+                ) : saving ? (
+                  <button type="button" className="pz-hint" onClick={() => setCycle('yearly')}>
+                    Switch to yearly and save {saving}%
+                  </button>
+                ) : null}
+              </p>
+
+              <Link href="/download" className="pz-cta">
+                {plan.cta}
+                <span aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h13m-5-6 6 6-6 6" />
+                  </svg>
+                </span>
+              </Link>
+
+              <ul className="pz-list">
+                {plan.features.map((f, j) => (
+                  <li key={f} style={{ '--j': j } as CSSProperties} className={/^(Unlimited|Everything)/.test(f) ? 'is-key' : undefined}>
+                    <Tick />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+
+        {facts ? (
+          <aside className="pz-finder" aria-labelledby="pz-finder-h" style={{ '--i': plans.length } as CSSProperties}>
+            <p className="pz-finder-k">Not sure?</p>
+            <h3 id="pz-finder-h">Find your plan</h3>
+
+            <label className="pz-range">
+              <span>
+                AI coach messages a month
+                <b>{ai >= AI_MAX ? `${AI_MAX}+` : ai}</b>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={AI_MAX}
+                value={ai}
+                onChange={(e) => setAi(Number(e.target.value))}
+                style={{ '--v': `${(ai / AI_MAX) * 100}%` } as CSSProperties}
+              />
+            </label>
+            <label className="pz-range">
+              <span>
+                Financial goals
+                <b>{goals >= GOALS_MAX ? `${GOALS_MAX}+` : goals}</b>
+              </span>
+              <input
+                type="range"
+                min={1}
+                max={GOALS_MAX}
+                value={goals}
+                onChange={(e) => setGoals(Number(e.target.value))}
+                style={{ '--v': `${((goals - 1) / (GOALS_MAX - 1)) * 100}%` } as CSSProperties}
+              />
+            </label>
+            <Toggle label="Export my data" on={wantExport} onChange={setWantExport} />
+            <Toggle label="Advanced analytics and reports" on={wantAnalytics} onChange={setWantAnalytics} />
+
+            <div className={`pz-result${pick === 'premium' ? ' is-premium' : ''}`} aria-live="polite">
+              <small>Your fit</small>
+              <b key={pick}>{pick === 'premium' ? 'Premium' : 'Free covers you'}</b>
+              <span>
+                {pick === 'premium'
+                  ? `Free doesn’t include ${reasons.length > 1 ? `${reasons.slice(0, -1).join(', ')} and ${reasons[reasons.length - 1]}` : reasons[0]}. Premium does.`
+                  : 'Everything you described is included in Free. Upgrade any time.'}
+              </span>
+            </div>
+          </aside>
+        ) : null}
+      </div>
+
+      <p className="pz-fine">
+        Prices shown in {billing.currency}. Pay in the app by card, bKash or Nagad through our secure payment partner,
+        and cancel any time from Profile → Subscription.
+      </p>
     </div>
   );
 }

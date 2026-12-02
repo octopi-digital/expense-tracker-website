@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     'How Deenomics collects, uses, stores and protects your data — including SMS and notification access, AI conversations, and your rights over everything we hold.',
 };
 
-const UPDATED = '7 September 2026';
+const UPDATED = '30 November 2026';
 
 export default function PrivacyPage() {
   return (
@@ -44,8 +44,11 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Financial records you create</strong> — transactions, income, assets,
-                liabilities, goals, Zakat and Sadaqah entries, and any receipts or documents you
-                attach.
+                liabilities, goals, and Zakat and Sadaqah entries.
+              </li>
+              <li>
+                <strong>AI conversations</strong> — your messages to the AI coach, including any
+                photo (such as a receipt) you send it.
               </li>
               <li>
                 <strong>Support content</strong> — messages, tickets and attachments you send us.
@@ -55,9 +58,8 @@ export default function PrivacyPage() {
             <h3>Information collected automatically</h3>
             <ul>
               <li>
-                <strong>Device and diagnostic data</strong> — device model, operating system
-                version, app version, crash reports and basic usage events, used to keep the app
-                working.
+                <strong>Device details</strong> — your device platform and app details, sent with
+                your push token so notifications reach the right device.
               </li>
               <li>
                 <strong>Push token</strong> — an anonymous identifier from Firebase Cloud Messaging
@@ -68,32 +70,47 @@ export default function PrivacyPage() {
             <h3>SMS and notification access</h3>
             <p>
               If you turn on automatic transaction capture, {site.name} reads incoming SMS messages
-              and notifications in order to recognise bank and payment alerts.
+              and, on Android, notifications from a short list of wallet and banking apps, in order
+              to recognise bank and payment alerts.
             </p>
             <ul>
               <li>
-                Messages are <strong>matched and parsed on your device</strong>. We do not upload,
-                store or transmit the content of your SMS messages or notifications.
+                Every message is <strong>checked on your device first</strong>. OTPs, offers,
+                telecom messages, personal texts, and notifications from any app not on the list
+                are ignored on your phone and never leave it.
               </li>
               <li>
-                Only the fields extracted from a message you approve — amount, date, merchant name,
-                category and account label — become a transaction in your account.
+                A message that looks like a bank or wallet transaction alert is sent securely to
+                our server, which turns it into a transaction, flags any interest (riba), and checks
+                it is not a duplicate. If your phone could not read the message itself, our AI
+                processing provider reads it instead.
               </li>
               <li>
-                Messages that do not look like a financial alert are ignored and never leave the
-                device.
+                <strong>We do not store the text of your messages.</strong> We keep only the
+                transaction details taken from them — amount, date, merchant, category and account
+                — and a one-way fingerprint used to avoid recording the same message twice.
               </li>
               <li>
-                This permission is optional. The app works fully without it, and you can revoke it
-                at any time in your device settings or in Profile → SMS Permissions.
+                Each transaction waits in your SMS Inbox until you accept or reject it. Rejected
+                transactions are deleted.
+              </li>
+              <li>
+                You can see and change exactly which SMS senders are read in Profile → Bank SMS
+                Access → Bank SMS senders.
+              </li>
+              <li>
+                Both permissions are optional. The app works fully without them, and you can turn
+                them off at any time in your device settings, or from Profile → Bank SMS Access and
+                Profile → App Notification Access.
               </li>
             </ul>
 
             <h3>Voice and photos</h3>
             <p>
-              Microphone access is used only while you are actively speaking to the AI coach or
-              dictating an entry. Audio is transmitted for the length of that request and is not
-              retained afterwards. Camera and photo access is requested only at the moment you
+              Microphone access is used only while you are actively speaking to the AI coach, on a
+              voice call, or dictating an entry. Audio is sent to be transcribed for the length of
+              that request and is not stored; the transcribed text is saved in your conversation
+              like any typed message. Camera and photo access is requested only at the moment you
               attach an image.
             </p>
 
@@ -104,7 +121,7 @@ export default function PrivacyPage() {
               <li>To send the notifications and reminders you have enabled.</li>
               <li>To operate subscriptions, process payments and prevent fraud.</li>
               <li>To respond to your support requests.</li>
-              <li>To diagnose crashes and improve reliability.</li>
+              <li>To diagnose problems and improve reliability.</li>
               <li>To meet legal and regulatory obligations.</li>
             </ul>
             <p>
@@ -131,10 +148,11 @@ export default function PrivacyPage() {
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Google Firebase</td><td>Push notifications and crash reporting</td></tr>
-                <tr><td>Google Play Billing</td><td>Subscription payments</td></tr>
+                <tr><td>Google Firebase</td><td>Push notifications</td></tr>
+                <tr><td>SSLCommerz</td><td>Premium payments by card, bKash or Nagad</td></tr>
                 <tr><td>Google Sign-In</td><td>Optional account authentication</td></tr>
-                <tr><td>AI processing provider</td><td>Generating AI coach responses</td></tr>
+                <tr><td>AI processing provider</td><td>AI coach responses, voice transcription, and reading bank messages your phone could not</td></tr>
+                <tr><td>Email and SMS delivery providers</td><td>Sending verification codes and account emails</td></tr>
                 <tr><td>Cloud hosting provider</td><td>Storing your account and financial records</td></tr>
               </tbody>
             </table>
@@ -163,13 +181,14 @@ export default function PrivacyPage() {
             <p>
               We keep your account data for as long as your account is active. When you delete your
               account, your personal data and financial records are erased from our production
-              systems within 30 days and from backups within 90 days, except where we are required
-              to retain transaction records for tax or accounting purposes.
+              systems immediately, and from backups within 90 days. The one exception is your
+              Premium payment and subscription history, which we are required to keep for tax and
+              accounting purposes.
             </p>
 
             <h2 id="rights">7. Your rights</h2>
             <ul>
-              <li><strong>Access and portability</strong> — export your data as PDF or CSV from within the app.</li>
+              <li><strong>Access and portability</strong> — download a copy of your data as JSON or PDF from Profile → Privacy &amp; Security → Export my data.</li>
               <li><strong>Correction</strong> — edit any record you have created, at any time.</li>
               <li><strong>Deletion</strong> — delete individual records, reset all your data, or delete your account entirely. See <Link href="/data-deletion">Data Deletion</Link>.</li>
               <li><strong>Withdraw consent</strong> — revoke SMS, notification, microphone or camera access at any time without losing your existing data.</li>

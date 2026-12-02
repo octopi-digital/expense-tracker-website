@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { GeometricPattern } from '@/components/Pattern';
+import { HeroBackground } from '@/components/HeroBackground';
 import { Eyebrow } from '@/components/SectionHeading';
 import { Reveal } from '@/components/Reveal';
 
@@ -20,13 +20,13 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden pane-deep pb-20 pt-36 sm:pb-24 sm:pt-44">
-      <GeometricPattern className="pointer-events-none absolute inset-0 h-full w-full" opacity={0.08} stroke="#FADB8A" />
+    <section className="relative flex min-h-[100svh] items-center overflow-hidden pane-deep pb-20 pt-36 sm:pb-24 sm:pt-44">
+      <HeroBackground />
       <div
         className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full"
         style={{ background: 'radial-gradient(circle, rgba(25,204,80,0.22), transparent 70%)' }}
       />
-      <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8">
+      <div className="relative mx-auto w-full max-w-4xl px-5 text-center sm:px-8">
         <Reveal>
           <Eyebrow tone="light">{eyebrow}</Eyebrow>
           <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">

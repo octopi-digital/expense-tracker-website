@@ -11,13 +11,13 @@ export const metadata: Metadata = {
     'How to delete your Deenomics account and everything in it — from inside the app in under a minute, or by email if you no longer have access.',
 };
 
-const UPDATED = '7 September 2026';
+const UPDATED = '30 November 2026';
 
 const inAppSteps = [
   { n: '1', t: 'Open Profile', d: 'Tap the Profile tab at the bottom right of the app.' },
-  { n: '2', t: 'Go to Privacy & Security', d: 'Under your account settings.' },
-  { n: '3', t: 'Choose Delete Account', d: 'Or Reset Account Data if you want to keep the account but clear everything in it.' },
-  { n: '4', t: 'Confirm', d: 'Enter your password or PIN. The deletion begins immediately and cannot be undone.' },
+  { n: '2', t: 'Scroll to the bottom', d: 'Delete Account is the last option in the list, just below Reset All Data.' },
+  { n: '3', t: 'Choose Delete Account', d: 'Or Reset All Data if you want to keep the account but clear your financial records.' },
+  { n: '4', t: 'Confirm with your password', d: 'Your account is deleted immediately and this cannot be undone. Signed up with Google and never set a password? Use Option 2.' },
 ];
 
 export default function DataDeletionPage() {
@@ -85,16 +85,19 @@ export default function DataDeletionPage() {
             <h2 id="what-is-deleted">What gets deleted</h2>
             <p>Deleting your account permanently removes:</p>
             <ul>
-              <li>Your profile — name, email, phone number, photo and preferences</li>
-              <li>Every transaction, income record and category you created</li>
-              <li>All assets, liabilities and net-worth history</li>
+              <li>Your profile and login — name, email, phone number, preferences and PIN</li>
+              <li>Every income and expense record</li>
+              <li>All assets, liabilities, liability payments and net-worth history</li>
               <li>Goals and their contribution history</li>
-              <li>Zakat calculations, Sadaqah records and vault contents</li>
-              <li>AI conversations, voice call history and saved chats</li>
-              <li>Uploaded receipts, documents and images</li>
-              <li>Support tickets and their attachments</li>
-              <li>Notification tokens and reminder settings</li>
+              <li>Zakat settings, gold rate, Zakat records, and Sadaqah and purification payments</li>
+              <li>AI conversations and voice call history</li>
+              <li>Support tickets and their messages</li>
+              <li>Notifications, push tokens and signed-in sessions</li>
             </ul>
+            <p>
+              Daily reminders are stored only on your phone, not on our servers. Uninstalling the
+              app removes them.
+            </p>
 
             <h2 id="what-remains">What we keep, and for how long</h2>
             <table>
@@ -108,8 +111,8 @@ export default function DataDeletionPage() {
               <tbody>
                 <tr>
                   <td>Production records</td>
-                  <td>Erased within 30 days</td>
-                  <td>Deletion is queued and processed</td>
+                  <td>Erased immediately</td>
+                  <td>Deleted the moment you confirm</td>
                 </tr>
                 <tr>
                   <td>Encrypted backups</td>
@@ -117,14 +120,9 @@ export default function DataDeletionPage() {
                   <td>Backups roll on a fixed cycle</td>
                 </tr>
                 <tr>
-                  <td>Payment and invoice records</td>
+                  <td>Premium subscription and payment records</td>
                   <td>As required by tax law</td>
                   <td>Legal and accounting obligation</td>
-                </tr>
-                <tr>
-                  <td>Anonymous, aggregated usage counts</td>
-                  <td>Indefinitely</td>
-                  <td>Cannot be linked back to you</td>
                 </tr>
               </tbody>
             </table>
@@ -132,16 +130,17 @@ export default function DataDeletionPage() {
             <h2 id="alternatives">If you do not want to delete everything</h2>
             <ul>
               <li>
-                <strong>Reset Account Data</strong> — Profile → Privacy &amp; Security → Reset Account
-                Data clears your records but keeps your account and login.
+                <strong>Reset All Data</strong> — Profile → Reset All Data clears your income and
+                expenses, goals, assets and liabilities, Zakat records and payments, and AI chats.
+                Your account, login, PIN, support tickets and subscription stay as they are.
               </li>
               <li>
                 <strong>Revoke a permission</strong> — turn off SMS or notification access in your
                 device settings and automatic capture stops. Nothing you have already saved is lost.
               </li>
               <li>
-                <strong>Export first</strong> — take a PDF or CSV copy of your records from the app
-                before you delete. Once deletion runs, we cannot recover them.
+                <strong>Export first</strong> — Profile → Privacy &amp; Security → Export my data
+                saves a JSON or PDF copy of your records. Once deletion runs, we cannot recover them.
               </li>
               <li>
                 <strong>Cancel Premium only</strong> — Profile → Subscription. Your data and free-tier
@@ -151,9 +150,10 @@ export default function DataDeletionPage() {
 
             <h2 id="subscription">Deleting while subscribed</h2>
             <p>
-              Deleting your {site.name} account does <strong>not</strong> cancel a subscription billed
-              by an app store. Cancel it in your Google Play or App Store account as well, or you may
-              continue to be charged.
+              Premium is paid for one month or one year at a time through our payment partner,
+              SSLCommerz, and is <strong>never charged automatically</strong>. Deleting your{' '}
+              {site.name} account therefore leaves no recurring payment to cancel. Your payment
+              records are kept for accounting, as shown above.
             </p>
 
             <h2 id="questions">Questions</h2>

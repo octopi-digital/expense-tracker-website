@@ -58,27 +58,32 @@ any size and never go stale. Swap in real screenshots later if you prefer.
 
 ## Before you go live
 
-1. **`src/lib/site.ts`** — set the real `url`, `email`, `playStoreUrl` and
-   `appStoreUrl` (the store links are `#` placeholders today).
+1. **`src/lib/site.ts`** — set `playStoreUrl` (and `appStoreUrl` once an iOS
+   app exists); both are `#` placeholders today. The Android listing URL is
+   in a comment beside them. `url` is already `https://deenomics.com`, which
+   is where the app's own Privacy and Terms links point.
 2. **Legal pages** — `/privacy`, `/terms` and `/data-deletion` are written
    around how the product actually behaves, but each ends with a note listing
    what still needs filling in (registered company name, jurisdiction) and
    should be reviewed by a lawyer for your markets.
-3. **Pricing — read this before launch.** Only two of the six tiers exist in
-   the backend. `expense-tracker-server/src/config/plans.ts` defines `free`
-   (5 AI conversations/month, 3 goals) and `premium` (৳299/month, ৳2,999/year)
-   and enforces those limits in code. **Basic, Family, Business and Lifetime
-   are marketing-only right now** — nobody can buy one until they are added to
-   `PLANS` there, given store products, and their limits enforced. Either ship
-   the backend tiers first or hide those cards. Prices live in `plans` /
-   `extraPlans` in `src/lib/site.ts`; keep them in step with `plans.ts` by
-   hand, since a static site cannot import from the Express app.
+3. **Pricing — set `DEENOMICS_API_URL`.** The site shows the backend's two
+   plans, Free and Premium. Every price and limit on it (cards, comparison
+   table, the price FAQ, the headings that quote a price) is built from one
+   set of numbers. `src/lib/plans.ts` reads them from the backend's public
+   `GET /plans` when the `DEENOMICS_API_URL` environment variable is set to
+   the API base (e.g. `https://api.deenomics.com/api/v1`), at build time and
+   then at most once an hour. If it is not set, or the server is down, slow
+   or returns something unexpected, the site uses `fallbackPlanFacts` in
+   `src/lib/site.ts` (verified against `expense-tracker-server/src/config/plans.ts`)
+   and logs `[plans] using fallback prices`. Update the fallback if the
+   backend's prices change.
 4. **Contact form** — `src/components/ContactForm.tsx` composes a `mailto:`
    rather than posting anywhere, since there is no backend. Point its submit
    handler at an API route when one exists.
-5. **Metal rates** — the Zakat calculator ships with editable per-gram
-   defaults for gold and silver. They are illustrative; the app itself uses
-   live rates.
+5. **Gold rates** — the Zakat calculator uses the app's method (85g gold
+   Nisab, 22K/24K) and ships with editable per-gram gold defaults per
+   currency. They are illustrative; in the app the user enters their
+   jeweller's rate or uses the live one.
 
 ## Deploying (matching the existing ExpenseTracker setup)
 
