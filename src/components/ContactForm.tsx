@@ -23,70 +23,59 @@ export function ContactForm() {
     window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
-  const field =
-    'glass-field mt-2 w-full rounded-xl px-4 py-3 text-[0.98rem] text-ink outline-none placeholder:text-slate-body/50';
-  const label = 'block text-[0.88rem] font-bold text-ink';
-
   return (
-    <form onSubmit={onSubmit} className="glass glass-strong rounded-3xl p-7 sm:p-9">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className={label}>
-          Your name
-          <input
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Jewel Rana"
-            className={field}
-          />
+    <form onSubmit={onSubmit} className="sf">
+      <div className="sf-head">
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+        </span>
+        <div>
+          <b>Message the team</b>
+          <small>We reply within 24 hours</small>
+        </div>
+      </div>
+
+      <div className="sf-row">
+        <label className="sf-field">
+          <span>Your name</span>
+          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" autoComplete="name" />
         </label>
-        <label className={label}>
-          Email address
-          <input
-            required
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className={field}
-          />
+        <label className="sf-field">
+          <span>Email address</span>
+          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
         </label>
       </div>
 
-      <label className={`${label} mt-5`}>
-        What is it about?
-        <select value={topic} onChange={(e) => setTopic(e.target.value)} className={field}>
+      <fieldset className="sf-field">
+        <legend>What is it about?</legend>
+        <div className="sf-topics" role="radiogroup" aria-label="Topic">
           {topics.map((t) => (
-            <option key={t}>{t}</option>
+            <button key={t} type="button" role="radio" aria-checked={topic === t} onClick={() => setTopic(t)} className={topic === t ? 'is-on' : undefined}>
+              {t}
+            </button>
           ))}
-        </select>
+        </div>
+      </fieldset>
+
+      <label className="sf-field">
+        <span>Message</span>
+        <textarea required rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Tell us what you need help with…" />
+        <em className="sf-count">{message.length} characters</em>
       </label>
 
-      <label className={`${label} mt-5`}>
-        Message
-        <textarea
-          required
-          rows={5}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tell us what you need help with…"
-          className={`${field} resize-y`}
-        />
-      </label>
-
-      <button
-        type="submit"
-        className="btn-gloss mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-brand px-8 py-4 text-base font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-2px_0_rgba(0,0,0,0.12),0_10px_30px_-10px_rgba(16,108,49,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-green-link sm:w-auto"
-      >
+      <button type="submit" className="sf-send">
         Send message
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-          <path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2v6.5Z" />
-        </svg>
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2v6.5Z" />
+          </svg>
+        </span>
       </button>
 
-      <p className="mt-4 text-[0.82rem] text-slate-body">
-        This opens your email app with the message ready to send to {site.email}.
-      </p>
+      <p className="sf-note">This opens your email app with the message ready to send to {site.email}.</p>
     </form>
   );
 }
