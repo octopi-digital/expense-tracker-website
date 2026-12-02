@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { MandalaBg } from '@/components/deepdive/MandalaBg';
+import { LanternBg, type LanternVariant } from '@/components/deepdive/LanternBg';
 
 /**
  * Shared shell for the six /features deep dives. Every section has the same
@@ -254,7 +254,7 @@ export function DeepDive({
       style={{ '--ac': accent } as Accented}
       aria-labelledby={`${id}-title`}
     >
-      <MandalaBg />
+      <LanternBg variant={id as LanternVariant} />
       <div className="dd-wrap">
         <div>
           <span className="dd-badge">
