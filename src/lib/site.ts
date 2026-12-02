@@ -445,41 +445,50 @@ export function buildPlanComparison(f: PlanFacts): ComparisonRow[] {
 export const plans = buildPlans(fallbackPlanFacts);
 export const planComparison = buildPlanComparison(fallbackPlanFacts);
 
-export type Faq = { q: string; a: string };
+/** `topic` is the small label shown above the question. */
+export type Faq = { q: string; a: string; topic?: string };
 
 /** The price question's answer is generated from the plan numbers — see `buildFaqs`. */
 export const PRICE_FAQ_Q = 'Should I pay monthly or yearly?';
 
 const baseFaqs: Faq[] = [
   {
+    topic: 'Privacy & SMS',
     q: 'Does Deenomics connect to my bank account?',
     a: 'No. Deenomics never asks for your banking credentials and never links to your account. It reads the SMS and push notifications your bank already sends to your phone, turns them into draft transactions, and waits for you to approve each one.',
   },
   {
+    topic: 'Zakat & Shariah',
     q: 'How is the Zakat calculated?',
     a: 'Your zakatable wealth — cash, bank balances, gold and silver, business stock, and investments, less your debts — is measured against a Nisab of 85g of gold at your gold rate. Once you cross it, the Hawl (lunar year) begins. When it completes, Deenomics shows 2.5% of the qualifying wealth as the amount due, with the working shown line by line.',
   },
   {
+    topic: 'Privacy & security',
     q: 'Is my financial data private?',
     a: 'Your data is encrypted in transit and at rest, and the Zakat Vault and Secret Vault sit behind a PIN separate from your device unlock. We do not sell data and we do not share it with advertisers.',
   },
   {
+    topic: 'Using the app',
     q: 'Which languages does the app support?',
     a: 'English, বাংলা, العربية and اردو, with right-to-left layout for Arabic and Urdu. The AI coach replies in the language you have chosen in the app.',
   },
   {
+    topic: 'Using the app',
     q: 'Does it work offline?',
     a: 'Yes. Transactions, goals, and vault entries are stored on your device and sync the next time you are online. The AI coach is the one feature that needs a connection.',
   },
   {
+    topic: "Who it's for",
     q: 'Can I use it if I am not Muslim?',
     a: 'Absolutely. The tracking, goals, analytics, and AI coaching work for anyone. The Zakat and Islamic guidance features are simply there when you want them.',
   },
   {
+    topic: 'Billing & BDT plans',
     q: PRICE_FAQ_Q,
     a: '', // filled in by buildFaqs()
   },
   {
+    topic: 'Billing & BDT plans',
     q: 'How do I cancel Premium?',
     a: 'From Profile → Subscription, at any time. Your Premium features stay active until the end of the period you have already paid for, and nothing is deleted when it ends.',
   },
@@ -495,7 +504,7 @@ function priceAnswer(f: PlanFacts): string {
 
 /** The FAQ list, with the price answer worked out from the plan numbers. */
 export function buildFaqs(f: PlanFacts): Faq[] {
-  return baseFaqs.map((item) => (item.q === PRICE_FAQ_Q ? { q: item.q, a: priceAnswer(f) } : item));
+  return baseFaqs.map((item) => (item.q === PRICE_FAQ_Q ? { ...item, a: priceAnswer(f) } : item));
 }
 
 export const faqs = buildFaqs(fallbackPlanFacts);

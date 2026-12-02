@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Amiri, Noto_Serif_Bengali } from 'next/font/google';
+import { Plus_Jakarta_Sans, Amiri, Noto_Serif_Bengali, Bricolage_Grotesque } from 'next/font/google';
 import './globals.css';
 import { Nav } from '@/components/Nav';
 import { GeometricPattern } from '@/components/Pattern';
@@ -11,6 +11,13 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-jakarta',
+});
+
+// Display face for editorial moments (the FAQ questions).
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-bricolage',
 });
 
 const amiri = Amiri({
@@ -69,7 +76,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${amiri.variable} ${bengali.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${bricolage.variable} ${amiri.variable} ${bengali.variable}`}>
       <body>
         {/* The fixed backdrop every section is layered over. It carries the
             colour and the ornament; the sections themselves are translucent. */}
