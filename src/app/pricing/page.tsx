@@ -1,10 +1,12 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
+import { CompareTable } from '@/components/CompareTable';
 import { CtaBand } from '@/components/CtaBand';
 import { FaqAccordion } from '@/components/FaqAccordion';
-import { PageHero } from '@/components/PageHero';
-import { PricingCards } from '@/components/PricingCards';
+import { PricingHero } from '@/components/PricingHero';
+import { GeometricPattern } from '@/components/Pattern';
+import { PricingBackdrop, PricingCards } from '@/components/PricingCards';
 import { Reveal } from '@/components/Reveal';
-import { SectionHeading } from '@/components/SectionHeading';
 import { getPlanFacts } from '@/lib/plans';
 import {
   buildFaqs,
@@ -13,7 +15,6 @@ import {
   PRICE_FAQ_Q,
   taka,
   yearlySavingsPct,
-  type ComparisonRow,
 } from '@/lib/site';
 
 /** Re-read live prices at most once an hour — matches REVALIDATE_SECONDS in lib/plans.ts. */
@@ -28,41 +29,6 @@ export const metadata: Metadata = {
 /** The billing-relevant FAQ questions, picked by question so reordering the list is safe. */
 const BILLING_FAQ_QS = [PRICE_FAQ_Q, 'How do I cancel Premium?', 'Is my financial data private?'];
 
-/** The 'not included' marker used throughout the comparison rows. */
-const EM_DASH = '\u2014';
-
-/** The column given the gold highlight in the comparison table. */
-const HIGHLIGHT = 'premium';
-
-const planColumns: { key: keyof Omit<ComparisonRow, 'label'>; label: string; accent: string }[] = [
-  { key: 'free', label: 'Free', accent: 'text-green-bright' },
-  { key: 'premium', label: 'Premium', accent: 'text-gold-light' },
-];
-
-function Cell({ value, highlight }: { value: string; highlight?: boolean }) {
-  if (value === EM_DASH) {
-    return <span className="text-slate-body/40">{EM_DASH}</span>;
-  }
-  if (value === 'Included') {
-    return (
-      <span
-        className={`mx-auto grid h-6 w-6 place-items-center rounded-full ${
-          highlight ? 'bg-gold/20 text-gold-light' : 'bg-green-tint text-green-bright'
-        }`}
-      >
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 12.5 9.5 18 20 6.5" />
-        </svg>
-      </span>
-    );
-  }
-  return (
-    <span className={`text-[0.85rem] font-semibold ${highlight ? 'text-gold-light' : 'text-ink'}`}>
-      {value}
-    </span>
-  );
-}
-
 export default async function PricingPage() {
   const facts = await getPlanFacts();
   const plans = buildPlans(facts);
@@ -73,8 +39,8 @@ export default async function PricingPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Pricing"
+      <PricingHero
+        plans={plans}
         title={
           <>
             Free where it matters.{' '}
@@ -84,75 +50,97 @@ export default async function PricingPage() {
         lede={`Tracking your money and calculating your Zakat should not be behind a paywall. They never will be. Premium is optional \u2014 ${taka(premium.amounts.monthly)} a month, or ${taka(premium.amounts.yearly)} a year${premiumYearlySaving ? ` and ${premiumYearlySaving}% off` : ''}.`}
       />
 
-      <section className="overflow-hidden pane-tint py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <PricingCards plans={plans} />
+      <section id="plans" className="relative scroll-mt-20 overflow-hidden py-20 sm:py-24">
+        <PricingBackdrop />
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+          <PricingCards plans={plans} facts={facts} />
         </div>
       </section>
 
       {/* -------------------------------------------- Comparison table */}
-      <section className="overflow-hidden pane py-24 sm:py-28">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <SectionHeading eyebrow="Side by side" title="Compare every feature" />
-
-          <Reveal delay={100} className="mt-12">
-            <div className="glass overflow-x-auto rounded-3xl">
-              <table className="w-full min-w-[30rem] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.06]">
-                    <th scope="col" className="px-5 py-5 text-[0.78rem] font-bold uppercase tracking-widest text-slate-body">
-                      Feature
-                    </th>
-                    {planColumns.map((col) => (
-                      <th
-                        key={col.key}
-                        scope="col"
-                        className={`px-4 py-5 text-center text-[0.78rem] font-bold uppercase tracking-widest ${col.accent} ${
-                          col.key === HIGHLIGHT ? 'bg-[rgba(215,162,37,0.06)]' : ''
-                        }`}
-                      >
-                        {col.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {planComparison.map((row) => (
-                    <tr key={row.label} className="border-b border-white/10 transition-colors last:border-0 hover:bg-white/[0.05]">
-                      <th scope="row" className="px-5 py-4 text-[0.9rem] font-semibold text-ink">
-                        {row.label}
-                      </th>
-                      {planColumns.map((col) => (
-                        <td
-                          key={col.key}
-                          className={`px-4 py-4 text-center ${col.key === HIGHLIGHT ? 'bg-[rgba(215,162,37,0.06)]' : ''}`}
-                        >
-                          <Cell value={row[col.key]} highlight={col.key === HIGHLIGHT} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Reveal>
-
-          <Reveal delay={140}>
-            <p className="mt-8 text-center text-[0.9rem] leading-relaxed text-slate-body">
-              Premium is paid in the app by card, bKash or Nagad through our secure payment
-              partner, in BDT. Each payment covers one month or one year and is never charged
-              automatically — we remind you before it runs out. If you cancel from Profile →
-              Subscription, Premium stays active until the end of the period you have paid for.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <CompareTable rows={planComparison} plans={plans}>
+        Premium is paid in the app by card, bKash or Nagad through our secure payment partner, in BDT. Each payment
+        covers one month or one year and is never charged automatically — we remind you before it runs out. If you
+        cancel from Profile → Subscription, Premium stays active until the end of the period you have paid for.
+      </CompareTable>
 
       {/* ------------------------------------------------------ FAQ */}
-      <section className="overflow-hidden pane-tint py-24 sm:py-28">
-        <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <SectionHeading eyebrow="Billing" title="Questions about paying" />
-          <Reveal delay={100} className="mt-12">
+      <section className="bq relative overflow-hidden" aria-labelledby="bq-h">
+        <div className="bq-bg" aria-hidden="true">
+          <GeometricPattern className="bq-pattern" opacity={0.06} stroke="#FADB8A" />
+          <i className="g1" />
+          <i className="g2" />
+        </div>
+        <div className="bq-grid relative mx-auto max-w-6xl px-5 sm:px-8">
+          <Reveal className="bq-side">
+            <p className="bq-kicker">Billing</p>
+            <h2 id="bq-h" className="bq-h">
+              Questions about <em>paying</em>
+            </h2>
+            <p className="bq-lede">Simple, local and in your control. Here is how paying for Premium works.</p>
+
+            <ul className="bq-facts">
+              <li>
+                <span className="bq-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+                    <path d="M3 10h18M7 15h3" />
+                  </svg>
+                </span>
+                <span>
+                  <b>Pay your way, in BDT</b>
+                  <small>In the app, through our secure payment partner.</small>
+                  <span className="bq-methods">
+                    <i>Card</i>
+                    <i>bKash</i>
+                    <i>Nagad</i>
+                  </span>
+                </span>
+              </li>
+              <li>
+                <span className="bq-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 3 4 6.5V12c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6.5L12 3Z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                </span>
+                <span>
+                  <b>Never charged automatically</b>
+                  <small>Each payment covers one month or one year. We remind you before it runs out.</small>
+                </span>
+              </li>
+              <li>
+                <span className="bq-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m9 9 6 6m0-6-6 6" />
+                  </svg>
+                </span>
+                <span>
+                  <b>Cancel any time</b>
+                  <small>From Profile → Subscription, whenever you like.</small>
+                </span>
+              </li>
+              <li>
+                <span className="bq-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </span>
+                <span>
+                  <b>Keep what you paid for</b>
+                  <small>Premium stays active until the end of the period you have paid for.</small>
+                </span>
+              </li>
+            </ul>
+
+            <p className="bq-help">
+              Something else?{' '}
+              <Link href="/support">Talk to support</Link>
+            </p>
+          </Reveal>
+          <Reveal delay={120}>
             <FaqAccordion items={billingFaqs} />
           </Reveal>
         </div>
